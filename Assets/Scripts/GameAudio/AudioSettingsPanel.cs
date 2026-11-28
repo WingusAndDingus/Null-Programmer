@@ -52,7 +52,17 @@ namespace NullProgrammer.Audio
                 if (IsOpen)
                     Close();
                 else if (!isStartScreen)
+                {
+                    // Yield ESC to RefactoFight while actively playing or on the exact frame it paused
+                    if (RefactoFightApp.IsFightActive &&
+                        RefactoFightManager.Instance != null &&
+                        RefactoFightManager.Instance.currentState == RefactoFightManager.BattleState.Playing)
+                    {
+                        return;
+                    }
+
                     OpenPauseMenu();
+                }
             }
 
             // Keep the old F10 shortcut working for anyone already using it.
