@@ -295,7 +295,14 @@ public class RefactoFightManager : MonoBehaviour
     private bool pausedForShowcase;
 
     private void Update()
-    {
+    {   
+        if (NullProgrammer.Audio.AudioSettingsPanel.IsOpen) {
+            if (currentState != BattleState.Paused)
+            {
+                PauseGame();
+            }
+            return;
+        }
         if (NullProgrammer.Showcase.ShowcasePanel.IsOpen)
         {
             if (currentState == BattleState.Playing)
