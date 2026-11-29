@@ -18,6 +18,7 @@ public class DraggableWindow : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     private SortingGroup windowGroup;
     private Renderer[] windowRenderers;
+    private Canvas[] windowCanvases;
     private Camera dragCamera;
     private Vector3 offset;
     private float depth;
@@ -71,6 +72,7 @@ public class DraggableWindow : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         windowGroup.enabled = true;
 
         windowRenderers = windowRoot.GetComponentsInChildren<Renderer>();
+        windowCanvases = windowRoot.GetComponentsInChildren<Canvas>(true);
         warnedAboutSize = false;
 
         // V3 keeps this live object during monitor changes. The GameManager order
@@ -197,10 +199,29 @@ public class DraggableWindow : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
         for (int i = 0; i < openWindows.Count; i++)
         {
-            if (openWindows[i].windowGroup != null)
+            DraggableWindow window = openWindows[i];
+
+            if (window.windowGroup == null)
+                continue;
+
+            int sortingOrder = FirstWindowOrder + i;
+
+            // Sort the normal SpriteRenderer / Renderer portions of the window.
+            window.windowGroup.sortingOrder = sortingOrder;
+
+            // Keep any UI Canvas portions of the same window at the same
+            // foreground/background level.
+            if (window.windowCanvases != null)
             {
-                openWindows[i].windowGroup.sortingOrder =
-                    FirstWindowOrder + i;
+                foreach (Canvas canvas in window.windowCanvases)
+                {
+                    if (canvas == null)
+                        continue;
+
+                    canvas.overrideSorting = true;
+                    canvas.sortingLayerID = window.windowGroup.sortingLayerID;
+                    canvas.sortingOrder = sortingOrder;
+                }
             }
         }
     }
