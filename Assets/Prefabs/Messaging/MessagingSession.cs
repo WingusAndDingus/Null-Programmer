@@ -24,6 +24,37 @@ public sealed class MessagingSession : MonoBehaviour
     }
 
     private readonly Dictionary<string, Thread> threads = new Dictionary<string, Thread>();
+
+    /// <summary>
+    /// Persistent checkpoint for one daily JSON conversation. The right-monitor
+    /// controller is destroyed whenever that side scene unloads, so every piece of
+    /// state needed to resume without replaying messages lives here instead.
+    /// </summary>
+    public sealed class JsonConversationProgress
+    {
+        public bool scheduled;
+        public float scheduledDeliveryRealtime;
+
+        public bool initialized;
+        public string currentNodeId;
+
+        // The first sequence contains authored openingMessages plus the start-node lines.
+        // Later sequences contain only the current node's lines.
+        public bool isInitialSequence;
+        public bool initialUsedSystemBanner;
+        public int nextLineIndex;
+
+        public bool awaitingChoice;
+        public bool finished;
+
+        // Preserve the exact choice set that was shown instead of reevaluating conditions
+        // after the right-monitor scene is recreated.
+        public readonly List<int> visibleChoiceIndices = new List<int>();
+    }
+
+    private readonly Dictionary<string, JsonConversationProgress> jsonConversationProgress =
+        new Dictionary<string, JsonConversationProgress>(StringComparer.Ordinal);
+
     public event Action Changed;
     public string SelectedId;
 
@@ -35,6 +66,52 @@ public sealed class MessagingSession : MonoBehaviour
     }
 
     public Thread GetThread(string id) => threads.TryGetValue(id, out var thread) ? thread : null;
+
+    public JsonConversationProgress GetJsonConversationProgress(string conversationId)
+    {
+        if (string.IsNullOrWhiteSpace(conversationId))
+            return null;
+
+        return jsonConversationProgress.TryGetValue(conversationId, out JsonConversationProgress progress)
+            ? progress
+            : null;
+    }
+
+    public JsonConversationProgress GetOrCreateJsonConversationProgress(string conversationId)
+    {
+        if (string.IsNullOrWhiteSpace(conversationId))
+            return null;
+
+        if (!jsonConversationProgress.TryGetValue(conversationId, out JsonConversationProgress progress))
+        {
+            progress = new JsonConversationProgress();
+            jsonConversationProgress.Add(conversationId, progress);
+        }
+
+        return progress;
+    }
+
+    /// <summary>
+    /// Records that a specific daily JSON conversation reached a terminal node.
+    /// Retained as a compatibility helper for the first persistence patch.
+    /// </summary>
+    public void MarkJsonConversationFinished(string conversationId)
+    {
+        JsonConversationProgress progress = GetOrCreateJsonConversationProgress(conversationId);
+        if (progress == null)
+            return;
+
+        progress.initialized = true;
+        progress.awaitingChoice = false;
+        progress.finished = true;
+        progress.visibleChoiceIndices.Clear();
+    }
+
+    public bool IsJsonConversationFinished(string conversationId)
+    {
+        JsonConversationProgress progress = GetJsonConversationProgress(conversationId);
+        return progress != null && progress.finished;
+    }
 
     public void Unlock(MessageConversation conversation, int day, bool isSystem = false)
     {

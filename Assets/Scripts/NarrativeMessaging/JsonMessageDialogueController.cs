@@ -104,13 +104,26 @@ public sealed class JsonMessageDialogueController : MonoBehaviour
 
         foreach (JsonMessageDialogueFile file in todaysFiles)
         {
-            string id = string.IsNullOrWhiteSpace(file.conversationId)
-                ? "Day" + currentDay + "_" + file.contact
-                : file.conversationId;
+            string id = GetConversationRunId(file, currentDay);
 
             if (!startedConversationIds.Add(id))
                 continue;
 
+            MessagingSession.JsonConversationProgress progress =
+                session.GetJsonConversationProgress(id);
+
+            // If this daily conversation already started before the right-monitor
+            // scene was unloaded, restore its exact checkpoint instead of starting it
+            // over. Finished conversations are restored as finished; active ones
+            // resume from the next undelivered line or the exact reply choices.
+            if (progress != null && progress.initialized)
+            {
+                RestoreConversation(file, progress);
+                continue;
+            }
+
+            // A conversation that was only waiting on its initial delay keeps the
+            // original scheduled arrival time rather than restarting the delay.
             StartCoroutine(StartConversationAfterDelay(file, currentDay));
         }
 
@@ -168,30 +181,58 @@ public sealed class JsonMessageDialogueController : MonoBehaviour
 
     private IEnumerator StartConversationAfterDelay(JsonMessageDialogueFile data, int currentDay)
     {
+        string runId = GetConversationRunId(data, currentDay);
+        MessagingSession.JsonConversationProgress progress =
+            session.GetOrCreateJsonConversationProgress(runId);
+
+        if (progress == null)
+            yield break;
+
         // delaySeconds is the target arrival time of the first actual contact message.
         // On a brand-new thread, the system banner appears one message interval earlier,
         // so the first contact message still arrives at the requested timestamp.
-        float delay = Mathf.Max(0f, data.delaySeconds);
-        string contactId = "narrative_contact_" + NormalizeContactKey(data.contact);
-        bool newThreadNeedsBanner = session.GetThread(contactId) == null &&
-            !string.IsNullOrWhiteSpace(NormalizeSystemBanner(data.systemBanner));
-        bool hasChatOpening = data.openingMessages != null &&
-            data.openingMessages.Any(opening => opening != null &&
-                !string.IsNullOrWhiteSpace(opening.text) && IsChatChannel(opening.channel));
-        if (newThreadNeedsBanner && hasChatOpening)
-            delay = Mathf.Max(0f, delay - messageIntervalSeconds);
+        if (!progress.scheduled)
+        {
+            float delay = Mathf.Max(0f, data.delaySeconds);
+            string contactId = "narrative_contact_" + NormalizeContactKey(data.contact);
+            bool newThreadNeedsBanner = session.GetThread(contactId) == null &&
+                !string.IsNullOrWhiteSpace(NormalizeSystemBanner(data.systemBanner));
+            bool hasChatOpening = data.openingMessages != null &&
+                data.openingMessages.Any(opening => opening != null &&
+                    !string.IsNullOrWhiteSpace(opening.text) && IsChatChannel(opening.channel));
 
-        if (delay > 0f)
-            yield return new WaitForSecondsRealtime(delay);
+            if (newThreadNeedsBanner && hasChatOpening)
+                delay = Mathf.Max(0f, delay - messageIntervalSeconds);
+
+            progress.scheduled = true;
+            progress.scheduledDeliveryRealtime = Time.realtimeSinceStartup + delay;
+        }
+
+        float remainingDelay = Mathf.Max(
+            0f, progress.scheduledDeliveryRealtime - Time.realtimeSinceStartup);
+
+        if (remainingDelay > 0f)
+            yield return new WaitForSecondsRealtime(remainingDelay);
 
         // Do not deliver a delayed message if the player has already advanced to another day.
         if (GameManager.EnsureInstance().CurrentDay != currentDay)
             yield break;
 
-        yield return StartCoroutine(StartConversation(data, currentDay));
+        // Another controller instance should never coexist for this side scene, but
+        // guard against a duplicate start if one somehow does.
+        if (progress.initialized)
+        {
+            RestoreConversation(data, progress);
+            yield break;
+        }
+
+        yield return StartCoroutine(StartConversation(data, currentDay, progress));
     }
 
-    private IEnumerator StartConversation(JsonMessageDialogueFile data, int currentDay)
+    private IEnumerator StartConversation(
+        JsonMessageDialogueFile data,
+        int currentDay,
+        MessagingSession.JsonConversationProgress progress)
     {
         session = MessagingSession.Get();
         string contactKey = NormalizeContactKey(data.contact);
@@ -212,9 +253,7 @@ public sealed class JsonMessageDialogueController : MonoBehaviour
             ? banner
             : (!string.IsNullOrWhiteSpace(firstChatText) ? firstChatText : "...");
 
-        string messageId = (string.IsNullOrWhiteSpace(data.conversationId)
-            ? "Day" + currentDay + "_" + data.contact
-            : data.conversationId) + "_opening";
+        string messageId = GetConversationRunId(data, currentDay) + "_opening";
 
         var openingMessage = new NarrativeMessageData
         {
@@ -228,8 +267,9 @@ public sealed class JsonMessageDialogueController : MonoBehaviour
             waitForReply = false
         };
 
-        // The first banner is its own system-styled Entry. The contact's first real
-        // message is delivered separately below, with the normal incoming-message sound.
+        // The first delivered item creates/unlocks the persistent contact thread.
+        // From this point onward, progress is checkpointed in MessagingSession so a
+        // side-monitor unload can never make this conversation start over.
         NarrativeMessageInbox inbox = NarrativeMessageInbox.Get();
         inbox.Deliver(openingMessage, currentDay);
 
@@ -265,34 +305,33 @@ public sealed class JsonMessageDialogueController : MonoBehaviour
             yield break;
         }
 
+        // There is no yield between applying these effects and saving the checkpoint,
+        // so they cannot be replayed by a monitor switch.
         ApplyEffects(state, state.currentNode.onEnter);
 
-        var linesToPlay = new List<JsonMessageLine>();
+        progress.initialized = true;
+        progress.currentNodeId = state.currentNode.id;
+        progress.isInitialSequence = true;
+        progress.initialUsedSystemBanner = showSystemBanner;
+        progress.nextLineIndex = 0;
+        progress.awaitingChoice = false;
+        progress.finished = false;
+        progress.visibleChoiceIndices.Clear();
 
-        // If the opening message itself was a real chat line, it was already delivered
-        // through NarrativeMessageInbox; skip that one to avoid duplicating it.
-        for (int i = 0; i < openings.Length; i++)
-        {
-            JsonMessageOpening opening = openings[i];
-            if (opening == null || string.IsNullOrWhiteSpace(opening.text))
-                continue;
-            if (!showSystemBanner && i == firstChatOpeningIndex)
-                continue;
+        List<JsonMessageLine> linesToPlay =
+            BuildInitialLineSequence(data, showSystemBanner);
 
-            linesToPlay.Add(new JsonMessageLine
-            {
-                speaker = opening.speaker,
-                text = opening.text,
-                channel = opening.channel
-            });
-        }
+        yield return StartCoroutine(PlayLines(state, linesToPlay, progress));
 
-        AddLines(linesToPlay, state.currentNode.lines);
-        yield return StartCoroutine(PlayLines(state, linesToPlay));
-
-        SetVisibleChoices(state, state.currentNode);
+        CaptureVisibleChoices(state, state.currentNode, progress);
         state.finished = state.visibleChoices.Count == 0;
-        session.SetAwaitingReply(contactId, state.visibleChoices.Count > 0);
+        state.processing = false;
+        progress.awaitingChoice = state.visibleChoices.Count > 0;
+        progress.finished = state.finished;
+        session.SetAwaitingReply(contactId, progress.awaitingChoice);
+
+        if (state.finished)
+            session.MarkJsonConversationFinished(GetConversationRunId(data, currentDay));
 
         Debug.Log("[JsonMessageDialogueController] Started '" + data.conversationId +
                   "' for " + data.contact + " on Day " + currentDay + ".", this);
@@ -310,14 +349,30 @@ public sealed class JsonMessageDialogueController : MonoBehaviour
         if (choice == null)
             return false;
 
+        string runId = GetConversationRunId(state.data, state.data.day);
+        MessagingSession.JsonConversationProgress progress =
+            session.GetOrCreateJsonConversationProgress(runId);
+
         state.processing = true;
         state.visibleChoices.Clear();
         state.contact.replies = new MessageConversation.Reply[0];
+
+        if (progress != null)
+        {
+            progress.awaitingChoice = false;
+            progress.visibleChoiceIndices.Clear();
+        }
+
         session.AppendPlayerMessage(conversationId, choice.text);
         session.SetAwaitingReply(conversationId, false);
 
+        // Choice effects and the next node's on-enter effects are applied synchronously,
+        // before the next paced line coroutine begins. The checkpoint written below
+        // therefore represents a fully committed transition and prevents either effect
+        // block from running a second time after a monitor switch.
         ApplyEffects(state, choice.effects);
         JsonMessageNode nextNode = FindNode(state, choice.nextNode);
+
         if (nextNode == null)
         {
             Debug.LogError("[JsonMessageDialogueController] Choice points to missing node '" +
@@ -325,48 +380,239 @@ public sealed class JsonMessageDialogueController : MonoBehaviour
             state.finished = true;
             state.processing = false;
             session.SetAwaitingReply(conversationId, false);
+            session.MarkJsonConversationFinished(runId);
             return true;
         }
 
         state.currentNode = nextNode;
         ApplyEffects(state, state.currentNode.onEnter);
-        StartCoroutine(ContinueAfterChoice(state));
+
+        if (progress != null)
+        {
+            progress.initialized = true;
+            progress.currentNodeId = state.currentNode.id;
+            progress.isInitialSequence = false;
+            progress.nextLineIndex = 0;
+            progress.awaitingChoice = false;
+            progress.finished = false;
+            progress.visibleChoiceIndices.Clear();
+        }
+
+        StartCoroutine(ContinueAfterChoice(state, progress));
         return true;
     }
 
-    private IEnumerator ContinueAfterChoice(RuntimeConversation state)
+    private IEnumerator ContinueAfterChoice(
+        RuntimeConversation state,
+        MessagingSession.JsonConversationProgress progress)
     {
-        yield return StartCoroutine(PlayLines(state, ToList(state.currentNode.lines)));
-        SetVisibleChoices(state, state.currentNode);
+        yield return StartCoroutine(
+            PlayLines(state, ToList(state.currentNode.lines), progress));
+
+        CaptureVisibleChoices(state, state.currentNode, progress);
         state.finished = state.visibleChoices.Count == 0;
         state.processing = false;
+
+        if (progress != null)
+        {
+            progress.awaitingChoice = state.visibleChoices.Count > 0;
+            progress.finished = state.finished;
+        }
+
         session.SetAwaitingReply(state.contactId, state.visibleChoices.Count > 0);
+
+        if (state.finished)
+            session.MarkJsonConversationFinished(
+                GetConversationRunId(state.data, state.data.day));
     }
 
-    private IEnumerator PlayLines(RuntimeConversation state, List<JsonMessageLine> lines)
+    /// <summary>
+    /// Reconstructs a JSON conversation from the persistent checkpoint kept by
+    /// MessagingSession. No previously delivered message, player response, node effect,
+    /// or completed internal line is replayed.
+    /// </summary>
+    private void RestoreConversation(
+        JsonMessageDialogueFile data,
+        MessagingSession.JsonConversationProgress progress)
+    {
+        if (data == null || progress == null)
+            return;
+
+        string contactId = "narrative_contact_" + NormalizeContactKey(data.contact);
+        MessageConversation runtimeContact = NarrativeMessageInbox.Get().Conversations.FirstOrDefault(c =>
+            c != null && string.Equals(c.id, contactId, StringComparison.Ordinal));
+
+        if (runtimeContact == null)
+        {
+            Debug.LogError("[JsonMessageDialogueController] Cannot restore '" +
+                           GetConversationRunId(data, data.day) +
+                           "' because its persistent contact thread is missing.", this);
+            return;
+        }
+
+        var state = new RuntimeConversation
+        {
+            data = data,
+            contactId = contactId,
+            contact = runtimeContact,
+            processing = false,
+            finished = progress.finished
+        };
+
+        state.currentNode = FindNode(state, progress.currentNodeId);
+        if (state.currentNode == null)
+        {
+            Debug.LogError("[JsonMessageDialogueController] Cannot restore '" +
+                           GetConversationRunId(data, data.day) + "': node '" +
+                           progress.currentNodeId + "' no longer exists.", this);
+            return;
+        }
+
+        activeConversations[contactId] = state;
+
+        if (progress.finished)
+        {
+            runtimeContact.replies = new MessageConversation.Reply[0];
+            Debug.Log("[JsonMessageDialogueController] Restored completed conversation '" +
+                      GetConversationRunId(data, data.day) + "' without replaying messages.", this);
+            return;
+        }
+
+        if (progress.awaitingChoice)
+        {
+            RestoreVisibleChoices(state, state.currentNode, progress);
+            state.processing = false;
+            Debug.Log("[JsonMessageDialogueController] Restored reply checkpoint for '" +
+                      GetConversationRunId(data, data.day) + "'.", this);
+            return;
+        }
+
+        // Let MonitorMessagingApp finish restoring the selected contact before an
+        // internal-thought line is resumed.
+        StartCoroutine(ResumeConversationAfterRestore(state, progress));
+    }
+
+    private IEnumerator ResumeConversationAfterRestore(
+        RuntimeConversation state,
+        MessagingSession.JsonConversationProgress progress)
+    {
+        yield return null;
+
+        List<JsonMessageLine> lines = progress.isInitialSequence
+            ? BuildInitialLineSequence(state.data, progress.initialUsedSystemBanner)
+            : ToList(state.currentNode.lines);
+
+        state.processing = true;
+        yield return StartCoroutine(PlayLines(state, lines, progress));
+
+        CaptureVisibleChoices(state, state.currentNode, progress);
+        state.finished = state.visibleChoices.Count == 0;
+        state.processing = false;
+        progress.awaitingChoice = state.visibleChoices.Count > 0;
+        progress.finished = state.finished;
+
+        session.SetAwaitingReply(state.contactId, progress.awaitingChoice);
+
+        if (state.finished)
+            session.MarkJsonConversationFinished(
+                GetConversationRunId(state.data, state.data.day));
+
+        Debug.Log("[JsonMessageDialogueController] Resumed conversation '" +
+                  GetConversationRunId(state.data, state.data.day) +
+                  "' from line checkpoint " + progress.nextLineIndex + ".", this);
+    }
+
+    private List<JsonMessageLine> BuildInitialLineSequence(
+        JsonMessageDialogueFile data,
+        bool usedSystemBanner)
+    {
+        var lines = new List<JsonMessageLine>();
+        JsonMessageOpening[] openings = data.openingMessages ?? new JsonMessageOpening[0];
+
+        int firstChatOpeningIndex = Array.FindIndex(openings, opening => opening != null &&
+            !string.IsNullOrWhiteSpace(opening.text) && IsChatChannel(opening.channel));
+
+        // If the first delivered item was the first real chat line, that line already
+        // entered MessagingSession through NarrativeMessageInbox.Deliver and must not
+        // appear again in the paced sequence. If a system banner was delivered first,
+        // every authored opening chat line still belongs in the sequence.
+        for (int i = 0; i < openings.Length; i++)
+        {
+            JsonMessageOpening opening = openings[i];
+            if (opening == null || string.IsNullOrWhiteSpace(opening.text))
+                continue;
+
+            if (!usedSystemBanner && i == firstChatOpeningIndex)
+                continue;
+
+            lines.Add(new JsonMessageLine
+            {
+                speaker = opening.speaker,
+                text = opening.text,
+                channel = opening.channel
+            });
+        }
+
+        JsonMessageNode startNode = data.nodes.FirstOrDefault(node =>
+            node != null && string.Equals(node.id, data.startNode, StringComparison.Ordinal));
+
+        if (startNode != null)
+            AddLines(lines, startNode.lines);
+
+        return lines;
+    }
+
+    private static string GetConversationRunId(JsonMessageDialogueFile data, int currentDay)
+    {
+        if (data == null)
+            return "";
+
+        return string.IsNullOrWhiteSpace(data.conversationId)
+            ? "Day" + currentDay + "_" + data.contact
+            : data.conversationId;
+    }
+
+    private IEnumerator PlayLines(
+        RuntimeConversation state,
+        List<JsonMessageLine> lines,
+        MessagingSession.JsonConversationProgress progress)
     {
         if (lines == null)
             yield break;
 
-        foreach (JsonMessageLine line in lines)
+        int startIndex = progress != null ? Mathf.Max(0, progress.nextLineIndex) : 0;
+
+        for (int i = startIndex; i < lines.Count; i++)
         {
+            JsonMessageLine line = lines[i];
+
             if (line == null || string.IsNullOrWhiteSpace(line.text))
+            {
+                if (progress != null)
+                    progress.nextLineIndex = i + 1;
                 continue;
+            }
 
             string channel = (line.channel ?? "chat").Trim().ToLowerInvariant();
 
-            // Internal thoughts are immediate: they do not wait for the chat-message
-            // pacing timer. Only show a thought while its associated contact is open.
-            // Switching contacts cancels the thought so it cannot comment on the wrong DM.
+            // Internal thoughts are immediate. Once one begins displaying, advance the
+            // checkpoint immediately so unloading the right monitor cannot cause that
+            // thought to replay from the beginning on return.
             if (channel == "internal")
             {
                 if (!string.Equals(selectedContactId, state.contactId, StringComparison.Ordinal))
+                {
+                    if (progress != null)
+                        progress.nextLineIndex = i + 1;
                     continue;
+                }
 
                 DialogueManager manager = DialogueManager.Instance;
                 if (manager == null)
                 {
                     Debug.LogWarning("[JsonMessageDialogueController] Internal line skipped because DialogueManager.Instance is null: " + line.text, this);
+                    if (progress != null)
+                        progress.nextLineIndex = i + 1;
                     continue;
                 }
 
@@ -381,14 +627,15 @@ public sealed class JsonMessageDialogueController : MonoBehaviour
                 activeInternalDialogueContactId = state.contactId;
                 Task playback = manager.DisplayLineAndWaitAsync(dialogueLine);
 
+                if (progress != null)
+                    progress.nextLineIndex = i + 1;
+
                 while (!playback.IsCompleted &&
                        string.Equals(selectedContactId, state.contactId, StringComparison.Ordinal))
                 {
                     yield return null;
                 }
 
-                // SetSelectedConversation normally dismisses the panel synchronously.
-                // This is a defensive fallback if the selected contact changed by another path.
                 if (!playback.IsCompleted &&
                     !string.Equals(selectedContactId, state.contactId, StringComparison.Ordinal))
                 {
@@ -404,7 +651,9 @@ public sealed class JsonMessageDialogueController : MonoBehaviour
                 continue;
             }
 
-            // Chat and system messages are paced; internal thoughts above are not.
+            // Chat and system messages are paced. If the monitor is unloaded during
+            // this wait, nextLineIndex still points at this line, so it will be the
+            // first (and only) line delivered when the conversation resumes.
             if (messageIntervalSeconds > 0f)
                 yield return new WaitForSecondsRealtime(messageIntervalSeconds);
 
@@ -418,20 +667,69 @@ public sealed class JsonMessageDialogueController : MonoBehaviour
                 // persistent and is not tied to which monitor is currently selected.
                 session.Receive(state.contactId, line.text);
             }
+
+            // Advance only after delivery. Unity cannot unload this component between
+            // these synchronous statements, so an already-delivered line cannot replay.
+            if (progress != null)
+                progress.nextLineIndex = i + 1;
         }
     }
 
-    private void SetVisibleChoices(RuntimeConversation state, JsonMessageNode node)
+    private void CaptureVisibleChoices(
+        RuntimeConversation state,
+        JsonMessageNode node,
+        MessagingSession.JsonConversationProgress progress)
     {
         state.visibleChoices.Clear();
+
+        if (progress != null)
+            progress.visibleChoiceIndices.Clear();
+
         if (node != null && node.choices != null)
         {
-            foreach (JsonMessageChoice choice in node.choices)
+            for (int i = 0; i < node.choices.Length; i++)
             {
-                if (choice != null && EvaluateConditions(choice.conditions))
+                JsonMessageChoice choice = node.choices[i];
+                if (choice == null || !EvaluateConditions(choice.conditions))
+                    continue;
+
+                state.visibleChoices.Add(choice);
+
+                if (progress != null)
+                    progress.visibleChoiceIndices.Add(i);
+            }
+        }
+
+        ApplyVisibleChoicesToContact(state);
+    }
+
+    private void RestoreVisibleChoices(
+        RuntimeConversation state,
+        JsonMessageNode node,
+        MessagingSession.JsonConversationProgress progress)
+    {
+        state.visibleChoices.Clear();
+
+        if (node != null && node.choices != null && progress != null)
+        {
+            foreach (int index in progress.visibleChoiceIndices)
+            {
+                if (index < 0 || index >= node.choices.Length)
+                    continue;
+
+                JsonMessageChoice choice = node.choices[index];
+                if (choice != null)
                     state.visibleChoices.Add(choice);
             }
         }
+
+        ApplyVisibleChoicesToContact(state);
+    }
+
+    private void ApplyVisibleChoicesToContact(RuntimeConversation state)
+    {
+        if (state == null || state.contact == null)
+            return;
 
         state.contact.replies = state.visibleChoices.Select(choice => new MessageConversation.Reply
         {
