@@ -16,6 +16,21 @@ public class MaximizeWindow : MonoBehaviour
     [SerializeField] private SpriteRenderer codePanel;
     [SerializeField] private SpriteRenderer fileTab;
 
+    [Header("Optional IDE text alignment")]
+    [Tooltip("Assign CodeText to keep it aligned with the resized IDE artwork.")]
+    [SerializeField] private Transform codeText;
+    [Tooltip("Assign FileName so the IDE-specific alignment fields remain explicit in the Inspector.")]
+    [SerializeField] private Transform fileNameText;
+
+    [Header("Optional IDE maximize fine tuning")]
+    [Tooltip("Small horizontal correction applied to CodeText after automatic alignment. Negative moves it left; positive moves it right.")]
+    [SerializeField] private float codeTextMaximizedXOffset = 0f;
+    [Tooltip("Moves the FileTab and its FileName child together while maximized. Negative moves them left; positive moves them right.")]
+    [SerializeField] private float fileTabMaximizedXOffset = 0f;
+    [Tooltip("Extra horizontal size for the FileTab while maximized. 1 = normal width; 1.15 = 15% wider.")]
+    [Min(1f)]
+    [SerializeField] private float fileTabMaximizedWidthScale = 1f;
+
     [Header("Controls that stay at the top right")]
     [Tooltip("Add the Close Button and Maximize Button objects, not their text children.")]
     [SerializeField] private Transform[] topRightControls = new Transform[0];
@@ -150,8 +165,10 @@ public class MaximizeWindow : MonoBehaviour
 
             bool resizeBoth = state.sprite != null
                               && (state.sprite == windowBody || state.sprite == codePanel);
+            // FileTab is intentionally not resized. Its gray tab background should
+            // keep its normal size even when the IDE window expands.
             bool resizeWidth = state.sprite != null
-                               && (resizeBoth || state.sprite == titleBar || state.sprite == fileTab);
+                               && (resizeBoth || state.sprite == titleBar);
 
             if (resizeWidth)
             {
@@ -181,6 +198,45 @@ public class MaximizeWindow : MonoBehaviour
                 targetScale.y / parentScale.y,
                 targetScale.z / parentScale.z);
             state.part.position = targetPosition;
+        }
+
+        // The IDE's code and file-name labels are separate TextMeshPro overlays.
+        // The normal maximize pass preserves their old world positions while the
+        // artwork underneath them changes size. Remap only these explicitly
+        // assigned overlays to the same relative point inside the resized sprite.
+        // Their world scale is preserved, so the text itself is not stretched.
+        AlignOverlayToResizedSprite(codeText, windowBody);
+
+        // Fine-tune only the explicitly assigned IDE overlay. This is deliberately
+        // separate from the general maximize algorithm so other windows are unchanged.
+        if (codeText != null && Mathf.Abs(codeTextMaximizedXOffset) > MinimumSize)
+            codeText.position += Vector3.right * codeTextMaximizedXOffset;
+
+        // FileTab is no longer resized. Move the tab itself instead of remapping
+        // FileName independently, so the gray tab and its label stay together.
+        if (fileTab != null && fileNameText != null && Mathf.Abs(fileTabMaximizedXOffset) > MinimumSize)
+            fileTab.transform.position += Vector3.right * fileTabMaximizedXOffset;
+
+        // Optionally widen only the gray FileTab while maximized. Preserve the
+        // FileName child's world position and world size so the text does not
+        // stretch or drift when its parent tab is scaled.
+        if (fileTab != null && fileNameText != null
+            && fileTabMaximizedWidthScale > 1f + MinimumSize)
+        {
+            Vector3 savedFileNamePosition = fileNameText.position;
+            Vector3 savedFileNameWorldScale = fileNameText.lossyScale;
+
+            Vector3 tabScale = fileTab.transform.localScale;
+            tabScale.x *= fileTabMaximizedWidthScale;
+            fileTab.transform.localScale = tabScale;
+
+            Vector3 fileNameParentScale = fileNameText.parent != null
+                ? fileNameText.parent.lossyScale : Vector3.one;
+            fileNameText.localScale = new Vector3(
+                savedFileNameWorldScale.x / fileNameParentScale.x,
+                savedFileNameWorldScale.y / fileNameParentScale.y,
+                savedFileNameWorldScale.z / fileNameParentScale.z);
+            fileNameText.position = savedFileNamePosition;
         }
 
         IsMaximized = true;
@@ -253,6 +309,62 @@ public class MaximizeWindow : MonoBehaviour
             CaptureLayout(part.GetChild(i));
     }
     
+    private void AlignOverlayToResizedSprite(Transform overlay, SpriteRenderer referenceSprite)
+    {
+        if (overlay == null || referenceSprite == null)
+            return;
+
+        PartState overlayState = null;
+        PartState referenceState = null;
+
+        foreach (PartState state in savedLayout)
+        {
+            if (state.part == overlay)
+                overlayState = state;
+
+            if (state.part == referenceSprite.transform)
+                referenceState = state;
+        }
+
+        if (overlayState == null || referenceState == null)
+            return;
+
+        Bounds oldBounds = referenceState.spriteBounds;
+        Bounds newBounds = referenceSprite.bounds;
+
+        if (oldBounds.size.x < MinimumSize || newBounds.size.x < MinimumSize)
+            return;
+
+        // TextMeshPro objects use RectTransforms whose pivot is commonly centered,
+        // while the visible text is left-aligned. Mapping the pivot made the text
+        // move too far to the right. Instead, map the RectTransform's LEFT EDGE to
+        // the same horizontal point in the resized artwork.
+        float oldLeftX = overlayState.worldPosition.x;
+        float currentLeftX = overlay.position.x;
+
+        if (overlay is RectTransform rectTransform)
+        {
+            oldLeftX += rectTransform.rect.xMin * overlayState.worldScale.x;
+            currentLeftX += rectTransform.rect.xMin * overlay.lossyScale.x;
+        }
+
+        float normalizedX = (oldLeftX - oldBounds.min.x) / oldBounds.size.x;
+        float targetLeftX = newBounds.min.x + normalizedX * newBounds.size.x;
+
+        Vector3 alignedPosition = overlay.position;
+        alignedPosition.x += targetLeftX - currentLeftX;
+        overlay.position = alignedPosition;
+
+        // Preserve the text's original world size. Only its horizontal placement
+        // is adjusted; vertical placement and font size remain unchanged.
+        Vector3 parentScale = overlay.parent != null
+            ? overlay.parent.lossyScale : Vector3.one;
+        overlay.localScale = new Vector3(
+            overlayState.worldScale.x / parentScale.x,
+            overlayState.worldScale.y / parentScale.y,
+            overlayState.worldScale.z / parentScale.z);
+    }
+
     private bool IsTopRightControl(Transform part)
     {
         foreach (Transform control in topRightControls)
