@@ -144,6 +144,18 @@ public class DayNarrativeExecutor : MonoBehaviour
             return;
         }
 
+        // First-run safety net: if the Day 1 Start step is still the original
+        // dialogue step rather than the new tutorial enum, display the guide
+        // before it. When the explicit tutorial step is present, this is skipped.
+        if (currentDayData.dayNumber == 1 &&
+            string.Equals(currentStepID, "Start", StringComparison.OrdinalIgnoreCase) &&
+            stepData.stepType != NarrativeStepType.DesktopTutorialOverlay)
+        {
+            Debug.Log("[Day1Tutorial] Day 1 Start has no tutorial step; displaying the introductory guide automatically.");
+            await DesktopTutorialOverlay.ShowAndWaitAsync(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+
         lastExecutedStepID = currentStepID;
         NullProgrammer.Audio.GameAudio.Step(stepData.musicCue, stepData.soundCue);
         // 1. Play Dialogue Line if this step has one. Personality advice can select
@@ -169,6 +181,13 @@ public class DayNarrativeExecutor : MonoBehaviour
         // 3. WAIT FOR / TRIGGER GAMEPLAY EVENTS
         switch (stepData.stepType)
         {
+            case NarrativeStepType.DesktopTutorialOverlay:
+                // The Day 1 desktop guide must not wait for the Zoom call system.
+                Debug.Log("[Day1Tutorial] Explicit tutorial step started; waiting for X.");
+                await DesktopTutorialOverlay.ShowAndWaitAsync(cancellationToken);
+                Debug.Log("[Day1Tutorial] Explicit tutorial step completed.");
+                break;
+
             case NarrativeStepType.Day3BoardExercise:
                 await NullProgrammer.Day3Workshop.WorkshopSession.RunAsync(stepData.exerciseIndex, cancellationToken);
                 break;
@@ -568,4 +587,3 @@ public class DayNarrativeExecutor : MonoBehaviour
         return false;
     }
 }
-

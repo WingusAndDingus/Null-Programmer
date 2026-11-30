@@ -17,6 +17,36 @@ MonoBehaviour:
   - musicCue: 0
     soundCue: 0
     message:
+      messageId: 388d47ddc82a4de7b7df0063e16fae88
+      contactKey: friend
+      contactName: Friend
+      portrait: {fileID: 0}
+      text: 
+      isSystem: 0
+      replies: []
+      waitForReply: 0
+    stepID: TutorialPopUp
+    speakerName: 
+    personality: 0
+    lineText: 
+    voiceClip: {fileID: 0}
+    displayDuration: 0
+    lineVariants: []
+    choices: []
+    nextStepID: Start
+    alternateNextStepID: 
+    awardSkillKey: 
+    narrativeEventKey: 
+    stepType: 16
+    exerciseIndex: 0
+    suspicionChange: 0
+    delayDuration: 0
+    NewSteveExpression: 0
+    targetSceneName: Night Screen
+    steveChallenge: {fileID: 0}
+  - musicCue: 0
+    soundCue: 0
+    message:
       messageId: d3f9c58a04e34baf9b2f4caed4fe6cdf
       contactKey: friend
       contactName: Friend

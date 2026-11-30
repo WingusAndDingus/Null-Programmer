@@ -153,6 +153,8 @@ public enum NarrativeStepType
     EndScreenShare = 13,
     EndZoomCall = 14,
     WaitUntilRefactoFightCompleted = 15,
+    // New value must be explicit; never renumber existing serialized step values.
+    DesktopTutorialOverlay = 16,
     ReceiveMessage = 1000,
     Day3BoardExercise = 1001,
     Day3BoardEmail = 1002
@@ -171,4 +173,3 @@ public class DaySequenceData : ScriptableObject
         return steps.Find(s => s.stepID.Equals(stepID, StringComparison.OrdinalIgnoreCase));
     }
 }
-

@@ -1,11 +1,16 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class DirectCodeTyping : MonoBehaviour
 {
     [Header("Your Existing Text Component")]
     [SerializeField] private TMP_Text codeTextComponent;
+
+    [Header("Optional Unity UI Submit Button")]
+    [Tooltip("Optional: use only if your IDE has a Unity UI Button. If it uses sprites, add IdeChallengeSubmitButton to a sprite/collider instead.")]
+    [SerializeField] private Button submitChallengeButton;
 
     private bool isEditingActive = false;
     private string currentCodeContent = "";
@@ -15,13 +20,26 @@ public class DirectCodeTyping : MonoBehaviour
     public string CurrentCode => currentCodeContent;
     public int CursorIndex => cursorIndex;
 
+    // Shared by Ctrl+Enter, a standard UI Button, or IdeChallengeSubmitButton.
+    public bool CanSubmitChallenge =>
+        isEditingActive && SteveScreenShareManager.HasPendingChallenge &&
+        !NullProgrammer.Showcase.ShowcasePanel.IsOpen;
+
+    private void Awake()
+    {
+        if (submitChallengeButton != null)
+        {
+            submitChallengeButton.onClick.AddListener(SubmitFromButton);
+            submitChallengeButton.gameObject.SetActive(false);
+        }
+    }
+
     public void RestoreEditing(string code, int cursor)
     {
         StartEditing(code);
         cursorIndex = Mathf.Clamp(cursor, 0, currentCodeContent.Length);
         UpdateDisplay();
     }
-
 
     private void Update()
     {
@@ -31,7 +49,17 @@ public class DirectCodeTyping : MonoBehaviour
             isSubscribed = true;
         }
 
-        if (!isEditingActive || Keyboard.current == null || NullProgrammer.Showcase.ShowcasePanel.IsOpen) return;
+        // A Unity UI Button is supported, though this game's IDE is sprite based.
+        if (submitChallengeButton != null)
+        {
+            bool visible = isEditingActive && SteveScreenShareManager.HasPendingChallenge;
+            if (submitChallengeButton.gameObject.activeSelf != visible)
+                submitChallengeButton.gameObject.SetActive(visible);
+            submitChallengeButton.interactable = CanSubmitChallenge;
+        }
+
+        if (!isEditingActive || Keyboard.current == null ||
+            NullProgrammer.Showcase.ShowcasePanel.IsOpen) return;
 
         // Handle Arrow Keys for Navigation
         if (Keyboard.current.leftArrowKey.wasPressedThisFrame)
@@ -55,7 +83,6 @@ public class DirectCodeTyping : MonoBehaviour
             UpdateDisplay();
         }
 
-        // Handle Backspace
         if (Keyboard.current.backspaceKey.wasPressedThisFrame && cursorIndex > 0)
         {
             currentCodeContent = currentCodeContent.Remove(cursorIndex - 1, 1);
@@ -63,42 +90,44 @@ public class DirectCodeTyping : MonoBehaviour
             UpdateDisplay();
         }
 
-        // Handle Delete Key
         if (Keyboard.current.deleteKey.wasPressedThisFrame && cursorIndex < currentCodeContent.Length)
         {
             currentCodeContent = currentCodeContent.Remove(cursorIndex, 1);
             UpdateDisplay();
         }
 
-        // Handle Enter key for new lines or submission
-        if (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame)
+        if (Keyboard.current.enterKey.wasPressedThisFrame ||
+            Keyboard.current.numpadEnterKey.wasPressedThisFrame)
         {
             if (Keyboard.current.ctrlKey.isPressed)
             {
-                SubmitCode();
+                SubmitFromButton(); // Identical validated path as the on-screen button.
                 return;
             }
-            else
-            {
-                currentCodeContent = currentCodeContent.Insert(cursorIndex, "\n");
-                cursorIndex++;
-                UpdateDisplay();
-            }
+
+            currentCodeContent = currentCodeContent.Insert(cursorIndex, "\n");
+            cursorIndex++;
+            UpdateDisplay();
         }
     }
 
     private void OnDisable()
     {
         UnsubscribeInput();
+        if (submitChallengeButton != null)
+            submitChallengeButton.gameObject.SetActive(false);
+    }
+
+    private void OnDestroy()
+    {
+        if (submitChallengeButton != null)
+            submitChallengeButton.onClick.RemoveListener(SubmitFromButton);
     }
 
     private void OnTextInput(char c)
     {
         if (!isEditingActive || NullProgrammer.Showcase.ShowcasePanel.IsOpen) return;
-
-        // Ignore text input entirely if Ctrl is pressed (prevents submit newline injection)
         if (Keyboard.current != null && Keyboard.current.ctrlKey.isPressed) return;
-
         if (c == '\b' || c == 127) return;
         if (c == '\r') c = '\n';
 
@@ -111,7 +140,7 @@ public class DirectCodeTyping : MonoBehaviour
     {
         isEditingActive = true;
         currentCodeContent = string.IsNullOrEmpty(initialCode) ? "" : initialCode;
-        cursorIndex = currentCodeContent.Length; // Start cursor at the end
+        cursorIndex = currentCodeContent.Length;
         UpdateDisplay();
 
         if (!isSubscribed && Keyboard.current != null)
@@ -119,6 +148,8 @@ public class DirectCodeTyping : MonoBehaviour
             Keyboard.current.onTextInput += OnTextInput;
             isSubscribed = true;
         }
+        if (submitChallengeButton != null)
+            submitChallengeButton.gameObject.SetActive(SteveScreenShareManager.HasPendingChallenge);
     }
 
     private void UnsubscribeInput()
@@ -135,7 +166,7 @@ public class DirectCodeTyping : MonoBehaviour
         int currentLineStart = currentCodeContent.LastIndexOf('\n', Mathf.Max(0, cursorIndex - 1)) + 1;
         int column = cursorIndex - currentLineStart;
 
-        if (direction < 0) // Moving Up
+        if (direction < 0)
         {
             if (currentLineStart > 0)
             {
@@ -145,7 +176,7 @@ public class DirectCodeTyping : MonoBehaviour
                 cursorIndex = prevLineStart + Mathf.Min(column, prevLineLength);
             }
         }
-        else // Moving Down
+        else
         {
             int nextLineStart = currentCodeContent.IndexOf('\n', cursorIndex);
             if (nextLineStart != -1)
@@ -165,33 +196,34 @@ public class DirectCodeTyping : MonoBehaviour
         {
             string displayString = currentCodeContent;
             if (cursorIndex <= displayString.Length)
-            {
                 displayString = displayString.Insert(cursorIndex, "_");
-            }
             else
-            {
                 displayString += "_";
-            }
 
             codeTextComponent.text = displayString;
         }
     }
 
+    /// <summary>Call from a Unity UI Button's OnClick, or from a sprite button.</summary>
+    public void SubmitFromButton()
+    {
+        if (!CanSubmitChallenge) return;
+        SubmitCode();
+    }
+
     private void SubmitCode()
     {
+        if (!CanSubmitChallenge || SteveScreenShareManager.Instance == null) return;
+
         isEditingActive = false;
         UnsubscribeInput();
+        if (submitChallengeButton != null)
+            submitChallengeButton.gameObject.SetActive(false);
 
         if (codeTextComponent != null)
-        {
             codeTextComponent.text = currentCodeContent;
-        }
 
-        string finalCode = currentCodeContent.Trim();
-
-        if (SteveScreenShareManager.Instance != null)
-        {
-            SteveScreenShareManager.Instance.SubmitPlayerCode(finalCode);
-        }
+        // Same path/validation for both submission mechanisms.
+        SteveScreenShareManager.Instance.SubmitPlayerCode(currentCodeContent.Trim());
     }
 }
