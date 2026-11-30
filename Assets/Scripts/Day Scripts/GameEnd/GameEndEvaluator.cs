@@ -95,8 +95,12 @@ public sealed class GameEndEvaluator : MonoBehaviour
         Sprite[] stills = memoriesOnly ? media.segmentationFaultOfSoul?.epilogueStills : routeMedia?.epilogueStills;
         int sceneIndex = 0;
 
-        presentation = FinalEvaluationPresentation.Create(transform, media, includeCall: !memoriesOnly);
+        // Play the chosen route's internal conversation over the ordinary Day 7
+        // desktop, BEFORE showing the incoming call or any presentation panels.
         activePresentation = this;
+        yield return PlayLines(dialogue, route.preReview);
+
+        presentation = FinalEvaluationPresentation.Create(transform, media, includeCall: !memoriesOnly);
         if (!memoriesOnly)
         {
             NullProgrammer.Audio.GameAudio.Play(NullProgrammer.Audio.SfxCue.IncomingCall);

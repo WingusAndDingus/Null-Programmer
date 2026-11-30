@@ -43,6 +43,17 @@ public sealed class IntegratedMailInbox : MonoBehaviour
     "ask him to show you how he normally sets up an SFML project so you're both working from the same setup.\n\n" +
     "Best,\n" +
     "Project Management";
+    [Header("Day 1: Project Brief (Editable)")]
+    [SerializeField] private string day1Subject = "Battleship Project | One Week and Final Review";
+    [SerializeField, TextArea(8, 22)] private string day1Body =
+        "Hi Bjarne,\n\n" +
+        "You're leading development on a new Battleship game in C++ using SFML 3.0. Steve will be working with you throughout the project.\n\n" +
+        "You have five workdays to build and test a playable game. After the weekend, you'll present your finished work to management on a Zoom review call. " +
+        "Be ready to demonstrate a complete match, explain how the board and turn logic work, and discuss how you tested the project.\n\n" +
+        "For Day 1, get the development environment set up, confirm the project builds, and make sure you can open an SFML window. " +
+        "Steve will call to coordinate the work. Keep him in the loop if you hit a blocker.\n\n" +
+        "Best,\nProject Management";
+
     private const string Day5Sender = "Steve";
     private const string Day5Subject = "Battleship bug - can we talk?";
     private const string Day5Body =
@@ -167,6 +178,16 @@ public sealed class IntegratedMailInbox : MonoBehaviour
 
     private void GetCurrentMessage(out string currentSender, out string currentSubject, out string currentBody)
     {
+        // Day 1's deadline is explicit so the final review is foreshadowed.
+        // This field is editable on the IntegratedMailInbox in the Inspector.
+        if (Application.isPlaying && GameManager.Instance != null && GameManager.Instance.CurrentDay == 1)
+        {
+            currentSender = sender;
+            currentSubject = day1Subject;
+            currentBody = day1Body;
+            return;
+        }
+
         if (Application.isPlaying && GameManager.Instance != null && GameManager.Instance.CurrentDay == 3)
         {
             currentSender = "Steve";

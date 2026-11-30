@@ -110,6 +110,40 @@
             }
           ]
         }
+      ],
+      "preReview": [
+        {
+          "speaker": "Me",
+          "text": "I've rehearsed the demo three times. It works as long as I don't click the same square twice."
+        },
+        {
+          "speaker": "The Grand Architect",
+          "personality": "GrandArchitect",
+          "text": "A demonstration built around avoiding the bug is not a finished game. The turn state can still change twice."
+        },
+        {
+          "speaker": "The Pragmatist",
+          "personality": "Pragmatist",
+          "text": "We could just... not click that square. It's a five-minute review, right?"
+        },
+        {
+          "speaker": "The Detective",
+          "personality": "Detective",
+          "text": "Steve's been unusually quiet. He kept asking whether we had a stable build. We kept saying we were close."
+        },
+        {
+          "speaker": "Me",
+          "text": "I spent most of this week trying not to let him notice how lost I was. He probably noticed anyway."
+        },
+        {
+          "speaker": "The Grand Architect",
+          "personality": "GrandArchitect",
+          "text": "Don't invent an explanation you cannot defend. Show what you have. Answer what you know."
+        },
+        {
+          "speaker": "Me",
+          "text": "Okay. No more pretending it's something it isn't."
+        }
       ]
     },
     {
@@ -173,6 +207,35 @@
             }
           ]
         }
+      ],
+      "preReview": [
+        {
+          "speaker": "Me",
+          "text": "It runs from start to finish. I ought to feel more confident than this."
+        },
+        {
+          "speaker": "The Grand Architect",
+          "personality": "GrandArchitect",
+          "text": "The core loop is there. We left too many edge cases for later, and later arrived."
+        },
+        {
+          "speaker": "The Pragmatist",
+          "personality": "Pragmatist",
+          "text": "A playable Battleship game in one workweek is still something. Just don't volunteer the list of things that break."
+        },
+        {
+          "speaker": "The Detective",
+          "personality": "Detective",
+          "text": "Steve stopped asking to see our build yesterday. And we've been avoiding his messages."
+        },
+        {
+          "speaker": "Me",
+          "text": "I was afraid he could explain my own project better than I can."
+        },
+        {
+          "speaker": "Me",
+          "text": "I'll show them what works and be clear about what still needs fixing. That's all I can do now."
+        }
       ]
     },
     {
@@ -232,6 +295,40 @@
               "text": "Thanks. I think I'm going to stop you a lot."
             }
           ]
+        }
+      ],
+      "preReview": [
+        {
+          "speaker": "Me",
+          "text": "I still can't believe that build passed all the weekend tests. Half the fixes were Steve's."
+        },
+        {
+          "speaker": "The Pragmatist",
+          "personality": "Pragmatist",
+          "text": "Half? Let's not get hung up on percentages. We had fun talking to him, and the game finally works."
+        },
+        {
+          "speaker": "The Grand Architect",
+          "personality": "GrandArchitect",
+          "text": "It works because Steve understood where the turn state changed. We need to understand that, too."
+        },
+        {
+          "speaker": "The Detective",
+          "personality": "Detective",
+          "text": "You actually laughed during the debugging call. For a moment, you forgot you were trying to prove yourself."
+        },
+        {
+          "speaker": "Me",
+          "text": "I liked working with him. I'm also ashamed that I can't explain everything he repaired."
+        },
+        {
+          "speaker": "The Grand Architect",
+          "personality": "GrandArchitect",
+          "text": "Then give him credit when it's due. Don't pretend the missing knowledge will disappear after the meeting."
+        },
+        {
+          "speaker": "Me",
+          "text": "Right. If the boss asks, I'll say we fixed it together. And after this, I'll ask Steve to teach me why."
         }
       ]
     },
@@ -301,6 +398,40 @@
               "text": "I can remember this feeling better than I can remember the people I wanted to call."
             }
           ]
+        }
+      ],
+      "preReview": [
+        {
+          "speaker": "Me",
+          "text": "Every test is green. I checked the final turn, restart, board sizes, and invalid clicks again this morning."
+        },
+        {
+          "speaker": "The Grand Architect",
+          "personality": "GrandArchitect",
+          "text": "A clean design, separate responsibilities, reproducible tests. This is what we were capable of."
+        },
+        {
+          "speaker": "The Pragmatist",
+          "personality": "Pragmatist",
+          "text": "So why did we spend all of Sunday rewriting a menu that already worked?"
+        },
+        {
+          "speaker": "Me",
+          "text": "Because I could still see ways to make it better."
+        },
+        {
+          "speaker": "The Detective",
+          "personality": "Detective",
+          "text": "Ashley's messages are still waiting. So are Mark's and your mother's."
+        },
+        {
+          "speaker": "Me",
+          "text": "After the presentation. I'll answer them after this one last thing."
+        },
+        {
+          "speaker": "The Detective",
+          "personality": "Detective",
+          "text": "That phrase sounds familiar, doesn't it?"
         }
       ]
     },
@@ -373,6 +504,35 @@
               "text": "I'll get you another one."
             }
           ]
+        }
+      ],
+      "preReview": [
+        {
+          "speaker": "Me",
+          "text": "Steve sent me the demo notes last night. He even added a test case I hadn't thought of."
+        },
+        {
+          "speaker": "The Grand Architect",
+          "personality": "GrandArchitect",
+          "text": "And our separation between the board logic and SFML made his tests possible. A useful exchange."
+        },
+        {
+          "speaker": "The Pragmatist",
+          "personality": "Pragmatist",
+          "text": "We spent the weekend debugging with someone and somehow came out of it with a friend. Unheard of."
+        },
+        {
+          "speaker": "The Detective",
+          "personality": "Detective",
+          "text": "You weren't hiding how much you'd forgotten. You asked questions. He answered them. You listened to each other."
+        },
+        {
+          "speaker": "Me",
+          "text": "I used to think being the senior meant having every answer. We built a better game when I stopped acting like that."
+        },
+        {
+          "speaker": "Me",
+          "text": "First thing I'm doing on this call is making sure Steve gets credit for what he built."
         }
       ]
     },
@@ -448,6 +608,40 @@
               "text": "Okay."
             }
           ]
+        }
+      ],
+      "preReview": [
+        {
+          "speaker": "Me",
+          "text": "The build is ready. Last night I had dinner with people instead of staring at the last few issues."
+        },
+        {
+          "speaker": "The Grand Architect",
+          "personality": "GrandArchitect",
+          "text": "And the tests still pass. Apparently good code can survive its author's absence for an evening."
+        },
+        {
+          "speaker": "The Pragmatist",
+          "personality": "Pragmatist",
+          "text": "An evening without work. Radical experiment. Shall we try it again?"
+        },
+        {
+          "speaker": "The Detective",
+          "personality": "Detective",
+          "text": "You answered Ashley. You called your mother. You let Mark tell you something without checking the clock."
+        },
+        {
+          "speaker": "Me",
+          "text": "I still don't remember everything about who I was. But I don't have to spend another week alone to prove I'm good at my job."
+        },
+        {
+          "speaker": "The Grand Architect",
+          "personality": "GrandArchitect",
+          "text": "A system worth maintaining includes the person responsible for it."
+        },
+        {
+          "speaker": "Me",
+          "text": "I'll show the manager the game. And when the day is done, I'm going home."
         }
       ]
     },
@@ -571,6 +765,36 @@
               "text": "Mark. If he picks up, I'm going to ask him to come over. I'll stay on the phone until I actually say it."
             }
           ]
+        }
+      ],
+      "preReview": [
+        {
+          "speaker": "Me",
+          "text": "The calendar says 'evaluation day.' But I keep thinking about Mark's message, and the parts of that night I couldn't remember."
+        },
+        {
+          "speaker": "The Detective",
+          "personality": "Detective",
+          "text": "We've found every clue we could. Your name. The birthday. Ashley. The voicemail. The way you stopped answering people."
+        },
+        {
+          "speaker": "The Grand Architect",
+          "personality": "GrandArchitect",
+          "text": "The project is ready to be discussed. We could focus on that."
+        },
+        {
+          "speaker": "The Pragmatist",
+          "personality": "Pragmatist",
+          "text": "It would be easier to talk about a turn loop than the kitchen floor. Considerably easier."
+        },
+        {
+          "speaker": "Me",
+          "text": "I know. That's why I need to talk about the other thing first. No slides, no code. Just us."
+        },
+        {
+          "speaker": "The Detective",
+          "personality": "Detective",
+          "text": "Then start with the message you didn't recognize when you woke up."
         }
       ]
     }

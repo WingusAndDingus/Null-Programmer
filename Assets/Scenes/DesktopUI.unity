@@ -10792,6 +10792,22 @@ MonoBehaviour:
     Best,
 
     Project Management'
+  day1Subject: Battleship Project | One Week and Final Review
+  day1Body: 'Hi Bjarne,
+
+
+    You''re leading development on a new Battleship game in C++ using SFML 3.0. Steve will be working with you throughout the project.
+
+
+    You have five workdays to build and test a playable game. After the weekend, you''ll present your finished work to management on a Zoom review call. Be ready to demonstrate a complete match, explain how the board and turn logic work, and discuss how you tested the project.
+
+
+    For Day 1, get the development environment set up, confirm the project builds, and make sure you can open an SFML window. Steve will call to coordinate the work. Keep him in the loop if you hit a blocker.
+
+
+    Best,
+
+    Project Management'
 --- !u!114 &2062753088
 MonoBehaviour:
   m_ObjectHideFlags: 0

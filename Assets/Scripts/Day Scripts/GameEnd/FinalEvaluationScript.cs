@@ -13,6 +13,8 @@ internal sealed class FinalEvaluationScript
     internal sealed class Route
     {
         public string ending;
+        // Personal reflection shown before the review call (or before secret memories).
+        public Line[] preReview;
         public Beat[] beats;
     }
 
