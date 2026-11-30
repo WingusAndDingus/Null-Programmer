@@ -74,8 +74,17 @@ public class ZoomScreenShareController : MonoBehaviour
     public bool IsReady => initialized && !restoring;
 
     [Header("Steve Expressions")]
-    [SerializeField] private SpriteRenderer zoomAvatarImage; // The UI Image component displaying Steve's window
+    [SerializeField] private SpriteRenderer zoomAvatarImage; // The SpriteRenderer displaying Steve's Zoom camera image
     [SerializeField] private List<SteveSpriteMapping> expressionMappings = new List<SteveSpriteMapping>();
+    [Tooltip("Keep differently-sized Steve expression sprites at the same displayed height.")]
+    [SerializeField] private bool normalizeSteveExpressionSize = true;
+    [Tooltip("Expression whose sprite size is used as the reference for all other Steve expressions.")]
+    [SerializeField] private SteveExpression sizeReferenceExpression = SteveExpression.DefaultSteve;
+
+    private Vector3 zoomAvatarBaseScale = Vector3.one;
+    private float referenceSteveSpriteHeight;
+    private bool steveExpressionSizingInitialized;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -88,6 +97,8 @@ public class ZoomScreenShareController : MonoBehaviour
 
     private void Start()
     {
+        InitializeSteveExpressionSizing();
+
         if (incomingCallPopup != null) incomingCallPopup.SetActive(false);
         if (zoomPanel != null) zoomPanel.SetActive(false);
         if (screensharePopup != null) screensharePopup.SetActive(false);
@@ -545,7 +556,51 @@ public class ZoomScreenShareController : MonoBehaviour
         pausedDialogue = null;
     }
     /// <summary>
+    /// Captures the avatar's authored scale and the height of the chosen reference
+    /// expression. Sprite.bounds is measured in Unity world units, so this also
+    /// compensates for different source pixel dimensions and Pixels Per Unit values.
+    /// </summary>
+    private void InitializeSteveExpressionSizing()
+    {
+        if (steveExpressionSizingInitialized || zoomAvatarImage == null)
+            return;
+
+        zoomAvatarBaseScale = zoomAvatarImage.transform.localScale;
+
+        Sprite referenceSprite = null;
+        foreach (var mapping in expressionMappings)
+        {
+            if (mapping.expression == sizeReferenceExpression && mapping.expressionSprite != null)
+            {
+                referenceSprite = mapping.expressionSprite;
+                break;
+            }
+        }
+
+        // Fall back to the currently assigned sprite, then the first valid mapping.
+        if (referenceSprite == null)
+            referenceSprite = zoomAvatarImage.sprite;
+
+        if (referenceSprite == null)
+        {
+            foreach (var mapping in expressionMappings)
+            {
+                if (mapping.expressionSprite != null)
+                {
+                    referenceSprite = mapping.expressionSprite;
+                    break;
+                }
+            }
+        }
+
+        referenceSteveSpriteHeight = referenceSprite != null ? referenceSprite.bounds.size.y : 0f;
+        steveExpressionSizingInitialized = true;
+    }
+
+    /// <summary>
     /// Changes Steve's active Zoom window image based on the selected expression enum.
+    /// Differently-sized source sprites are normalized to the reference expression's
+    /// displayed height without changing their aspect ratio.
     /// </summary>
     public void SetSteveExpression(SteveExpression expression)
     {
@@ -564,7 +619,23 @@ public class ZoomScreenShareController : MonoBehaviour
 
         if (zoomAvatarImage != null && targetSprite != null)
         {
+            InitializeSteveExpressionSizing();
             zoomAvatarImage.sprite = targetSprite;
+
+            if (normalizeSteveExpressionSize &&
+                referenceSteveSpriteHeight > 0f &&
+                targetSprite.bounds.size.y > 0f)
+            {
+                float scaleFactor = referenceSteveSpriteHeight / targetSprite.bounds.size.y;
+                zoomAvatarImage.transform.localScale = new Vector3(
+                    zoomAvatarBaseScale.x * scaleFactor,
+                    zoomAvatarBaseScale.y * scaleFactor,
+                    zoomAvatarBaseScale.z);
+            }
+            else
+            {
+                zoomAvatarImage.transform.localScale = zoomAvatarBaseScale;
+            }
         }
         else
         {
