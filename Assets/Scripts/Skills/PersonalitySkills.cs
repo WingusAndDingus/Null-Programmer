@@ -17,6 +17,14 @@ public class PersonalitySkills : MonoBehaviour
     // reads it; remove it when encountered so stale development/test data cannot linger.
     private const string LegacySaveKey = "NullProgrammer.PersonalitySkills";
 
+    [Header("Level-up cost balancing (all personalities)")]
+    [Tooltip("Points needed to go from Novice (0) to Beginner (1). Default: 1.")]
+    [SerializeField, Min(1)] private int firstLevelCost = 1;
+
+    [Tooltip("Extra points added to the cost for EACH higher level. Default: 2. " +
+             "With a starting cost of 1, the level costs are 1, 3, 5, 7.")]
+    [SerializeField, Min(0)] private int additionalCostPerLevel = 2;
+
     private bool nightAllocationOpen;
 
     public int AvailablePoints => GameManager.Instance != null
@@ -64,6 +72,22 @@ public class PersonalitySkills : MonoBehaviour
         return GetLevel(personality) >= requiredLevel;
     }
 
+    /// <summary>
+    /// Cost to buy the NEXT level, based on the current level (0-3).
+    /// For example: firstLevelCost=1, additionalCostPerLevel=2 -> 1 / 3 / 5 / 7.
+    /// Returns 0 if the personality is already Expert (level 4).
+    /// </summary>
+    public int GetNextLevelCost(Personality personality)
+    {
+        int currentLevel = GetLevel(personality);
+        if (currentLevel >= MaxLevel) return 0;
+
+        // Use long to avoid integer overflow if designers enter large Inspector values.
+        long cost = (long)Math.Max(1, firstLevelCost) +
+                    (long)Math.Max(0, additionalCostPerLevel) * Math.Max(0, currentLevel);
+        return (int)Math.Min(cost, int.MaxValue);
+    }
+
     public void AwardPoint(string milestoneID)
     {
         if (TryAwardMilestone(milestoneID))
@@ -86,9 +110,9 @@ public class PersonalitySkills : MonoBehaviour
     public bool CanInvest(PersonalityDefinition definition)
     {
         return nightAllocationOpen && definition != null && definition.levelUnlocks != null
-            && AvailablePoints > 0
             && GetLevel(definition.personality) < MaxLevel
-            && GetLevel(definition.personality) < definition.levelUnlocks.Length;
+            && GetLevel(definition.personality) < definition.levelUnlocks.Length
+            && AvailablePoints >= GetNextLevelCost(definition.personality);
     }
 
     public bool TryInvest(PersonalityDefinition definition)
@@ -98,9 +122,22 @@ public class PersonalitySkills : MonoBehaviour
             return false;
         }
 
-        bool invested = GameManager.EnsureInstance().TryInvestPersonalitySkill(definition.personality);
+        GameManager manager = GameManager.EnsureInstance();
+        int cost = GetNextLevelCost(definition.personality);
+        if (cost <= 0 || manager.UnspentSkillPoints < cost) return false;
+
+        // GameManager atomically raises the level and spends its existing 1-point
+        // investment. After the successful investment, consume the remainder.
+        // All of this runs synchronously on Unity's main thread; players cannot
+        // purchase another level in the middle of the operation.
+        bool invested = manager.TryInvestPersonalitySkill(definition.personality);
         if (invested)
         {
+            for (int i = 1; i < cost; i++)
+                manager.SpendSkillPoint();
+
+            Debug.Log($"[PersonalitySkills] Invested {cost} points into {definition.personality}. " +
+                      $"Now level {GetLevel(definition.personality)}; remaining {AvailablePoints}.");
             Changed?.Invoke();
         }
 

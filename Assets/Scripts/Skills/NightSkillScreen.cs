@@ -20,19 +20,18 @@ public class NightSkillScreen : MonoBehaviour
     [SerializeField] private TMP_Text availablePointsText;
     [SerializeField] private PersonalityCard[] cards;
 
-    
     private void Start()
     {
         OpenNight();
     }
+
     private void Awake()
     {
         foreach (PersonalityCard card in cards)
         {
             if (card.definition == null || card.investButton == null)
-            {
                 continue;
-            }
+
             PersonalityDefinition chosen = card.definition;
             card.investButton.onClick.AddListener(() => skills.TryInvest(chosen));
         }
@@ -68,9 +67,7 @@ public class NightSkillScreen : MonoBehaviour
         foreach (PersonalityCard card in cards)
         {
             if (card.definition == null)
-            {
                 continue;
-            }
 
             int level = skills.GetLevel(card.definition.personality);
             int maxLevel = PersonalitySkills.MaxLevel;
@@ -78,17 +75,28 @@ public class NightSkillScreen : MonoBehaviour
 
             card.nameText.text = card.definition.displayName;
             card.levelText.text = $"{levelName} (Level {level})";
-            card.nextUnlockText.text = level < maxLevel
-                && card.definition.levelUnlocks != null
-                && level < card.definition.levelUnlocks.Length
-                ? $"Next: {(PersonalityLevel)(level + 1)}\n{card.definition.levelUnlocks[level]}"
-                : "Fully Unlocked";
 
-            card.investButton.interactable = skills.CanInvest(card.definition);
+            if (level < maxLevel && card.definition.levelUnlocks != null &&
+                level < card.definition.levelUnlocks.Length)
+            {
+                int cost = skills.GetNextLevelCost(card.definition.personality);
+                string unit = cost == 1 ? "point" : "points";
+                card.nextUnlockText.text =
+                    $"Next: {(PersonalityLevel)(level + 1)} ({cost} {unit})\n" +
+                    card.definition.levelUnlocks[level];
+            }
+            else
+            {
+                card.nextUnlockText.text = "Fully Unlocked";
+            }
+
+            // An investment is only possible if there are enough points for the
+            // whole level, not merely 1 point.
+            if (card.investButton != null)
+                card.investButton.interactable = skills.CanInvest(card.definition);
         }
-        
     }
-    
+
     [SerializeField] private string nextSceneName = "StartScreen";
 
     public void WakeUp()
@@ -97,5 +105,4 @@ public class NightSkillScreen : MonoBehaviour
         CloseNight();
         SceneManager.LoadScene(nextSceneName);
     }
-    
 }
