@@ -253,9 +253,15 @@ namespace NullProgrammer.Audio
             bool battle =
                 SceneManager.GetSceneByName("RefactoFight").isLoaded;
 
+            // Trace the Turn owns the music during its Day 5 narrative step.
+            // Preserve Zoom ducking everywhere else and keep video/rhythm muting.
+            bool traceTurnActive = manager != null &&
+                                   manager.CurrentDay == 5 &&
+                                   manager.CurrentStep == "D5_TraceTurn";
+
             float attenuation = battle || videoPlaying
                 ? 0
-                : CallActive ? .35f : 1f;
+                : CallActive && !traceTurnActive ? .35f : 1f;
 
             duck = Mathf.MoveTowards(
                 duck,

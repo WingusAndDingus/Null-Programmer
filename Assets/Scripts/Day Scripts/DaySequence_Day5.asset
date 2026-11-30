@@ -1061,7 +1061,7 @@ MonoBehaviour:
     NewSteveExpression: 0
     targetSceneName: Night Screen
     steveChallenge: {fileID: 0}
-  - musicCue: 0
+  - musicCue: 3
     soundCue: 0
     message:
       messageId: 116779bf9673440fadc65c3c5900e62f
@@ -1091,7 +1091,7 @@ MonoBehaviour:
     NewSteveExpression: 0
     targetSceneName: Night Screen
     steveChallenge: {fileID: 0}
-  - musicCue: 0
+  - musicCue: 1
     soundCue: 0
     message:
       messageId: 5c1607fb964540b087f47f15fd061665
