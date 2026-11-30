@@ -235,7 +235,7 @@ MonoBehaviour:
   textPadding: {x: 30, y: 45}
   minimumHeight: 160
   choiceTextAlignment: 258
-  choiceTextOffset: {x: 0, y: 0}
+  choiceTextOffset: {x: 0, y: -22}
   authoredTextWidthFraction: 0.6
   authoredBubbleTextUpwardOffset: 30
   floatSpeed: 0.8
