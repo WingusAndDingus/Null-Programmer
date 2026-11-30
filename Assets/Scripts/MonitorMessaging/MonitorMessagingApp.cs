@@ -36,6 +36,11 @@ public sealed class MonitorMessagingApp : MonoBehaviour
     private string lastRenderedHistoryId;
     private Coroutine historyScrollRoutine;
     private int lastRenderedMessageCount = -1;
+
+    // A new incoming message can be followed immediately by a second Refresh()
+    // that only updates reply/finished state. Keep the request to follow the newest
+    // message latched until a scroll coroutine has actually placed it on screen.
+    private bool forceScrollToBottomPending;
     public Color systemBubbleColor = new Color(0.025f, 0.075f, 0.15f, 0.98f);
     private MessagingSession session;
     private MessageConversation selected;
@@ -385,7 +390,14 @@ public sealed class MonitorMessagingApp : MonoBehaviour
         bool newMessageArrived = hasRenderedHistory && !changedConversation &&
             currentMessageCount > lastRenderedMessageCount;
 
-        bool shouldStickToBottom = changedConversation || !hasRenderedHistory || newMessageArrived;
+        // IMPORTANT: receiving a message can synchronously be followed by another
+        // state-only Refresh() (for example SetAwaitingReply after the final NPC line).
+        // That second refresh must not cancel the still-pending request to reveal the
+        // newest message.
+        if (changedConversation || !hasRenderedHistory || newMessageArrived)
+            forceScrollToBottomPending = true;
+
+        bool shouldStickToBottom = forceScrollToBottomPending;
         refreshing = true;
         try
         {
@@ -405,9 +417,12 @@ public sealed class MonitorMessagingApp : MonoBehaviour
                 bool hasReplyOptions = !thread.replied && conversation.replies != null &&
                     System.Array.Exists(conversation.replies, reply => reply != null);
 
-                string status = hasReplyOptions ? "Unread" : "";
+                // "Unread" should reflect actual unread incoming messages, not whether
+                // the conversation is currently waiting for a player reply.
+                int unreadCount = session.Unread(conversation.id);
+                string status = unreadCount > 0 ? "Unread" : "";
 
-                view.AddContact(conversation, status, session.Unread(conversation.id),
+                view.AddContact(conversation, status, unreadCount,
                     conversation == selected, () => Select(captured));
             }
 
@@ -490,6 +505,28 @@ public sealed class MonitorMessagingApp : MonoBehaviour
             historyScroll.verticalNormalizedPosition = !canScroll || stickToBottom
                 ? 0f
                 : Mathf.Clamp01(previousPosition);
+
+            // A burst of incoming messages can cause ContentSizeFitter/ScrollRect to
+            // settle one frame after the first rebuild. When a new message is supposed
+            // to be visible, enforce the bottom position once more after that final
+            // layout pass. Manual scrolling is untouched at all other times.
+            if (stickToBottom)
+            {
+                yield return null;
+
+                Canvas.ForceUpdateCanvases();
+                if (history != null)
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(history);
+                Canvas.ForceUpdateCanvases();
+
+                historyScroll.StopMovement();
+                historyScroll.verticalNormalizedPosition = 0f;
+
+                // Only clear the latch after the latest rebuilt history has actually
+                // been forced to the bottom. Until this point, later state-only
+                // refreshes must continue inheriting stickToBottom = true.
+                forceScrollToBottomPending = false;
+            }
         }
 
         historyScrollRoutine = null;
