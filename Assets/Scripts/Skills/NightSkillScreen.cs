@@ -76,6 +76,10 @@ public class NightSkillScreen : MonoBehaviour
             card.nameText.text = card.definition.displayName;
             card.levelText.text = $"{levelName} (Level {level})";
 
+            TMP_Text buttonText = card.investButton != null
+                ? card.investButton.GetComponentInChildren<TMP_Text>(true)
+                : null;
+
             if (level < maxLevel && card.definition.levelUnlocks != null &&
                 level < card.definition.levelUnlocks.Length)
             {
@@ -84,10 +88,16 @@ public class NightSkillScreen : MonoBehaviour
                 card.nextUnlockText.text =
                     $"Next: {(PersonalityLevel)(level + 1)} ({cost} {unit})\n" +
                     card.definition.levelUnlocks[level];
+
+                if (buttonText != null)
+                    buttonText.text = $"Use {cost} {unit} to upgrade";
             }
             else
             {
                 card.nextUnlockText.text = "Fully Unlocked";
+
+                if (buttonText != null)
+                    buttonText.text = "Fully Unlocked";
             }
 
             // An investment is only possible if there are enough points for the
