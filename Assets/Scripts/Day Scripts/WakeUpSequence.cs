@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem; // Required for the new Input System
 
 public class WakeUpSequence : MonoBehaviour
 {
@@ -77,24 +76,6 @@ public class WakeUpSequence : MonoBehaviour
     {
         if (DialogueManager.Instance == null) yield break;
 
-        DialogueManager.Instance.DisplayLine(line);
-
-        // 1. Wait until the typewriter effect finishes writing out the text
-        yield return new WaitUntil(() => DialogueManager.Instance.IsTypingComplete &&
-                                            DialogueManager.Instance.CurrentText == line.text);
-
-        // 2. Wait for user input using the new Input System package
-        bool advanced = false;
-        while (!advanced)
-        {
-            bool mouseClicked = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
-            bool keyPressed = Keyboard.current != null && (Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame);
-
-            if (!NullProgrammer.Showcase.ShowcasePanel.IsOpen && (mouseClicked || keyPressed))
-            {
-                advanced = true;
-            }
-            yield return null;
-        }
+        yield return DialogueManager.Instance.PlayDialogueLine(line);
     }
 }
