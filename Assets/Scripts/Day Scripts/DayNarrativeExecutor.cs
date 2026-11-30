@@ -441,6 +441,15 @@ public class DayNarrativeExecutor : MonoBehaviour
 
         // 2. Prompt player for code via the IDE interface
         await WaitForCenterMonitorAsync(cancellationToken);
+
+        Debug.Log(
+            $"[SkillTest] Scene: {SceneManager.GetActiveScene().name} | " +
+            $"Step: {GameManager.Instance?.CurrentStep} | " +
+            $"Manager: {SteveScreenShareManager.Instance != null} | " +
+            $"IDE Controller: {SteveIdeWindowController.Instance != null} | " +
+            $"Pending Challenge: {SteveScreenShareManager.HasPendingChallenge}"
+        );
+
         string playerCode = await SteveScreenShareManager.Instance.PromptPlayerForCodeAsync(challenge);
         // CLOSE THE IDE WINDOW NOW THAT INPUT IS SUBMITTED
         if (SteveIdeWindowController.Instance != null)

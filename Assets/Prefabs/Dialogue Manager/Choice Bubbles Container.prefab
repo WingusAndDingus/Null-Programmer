@@ -69,7 +69,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 98aa17d89981b574d883838584884e0e, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f6579c715666f064e8dc193add754c4e, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -97,6 +97,10 @@ MonoBehaviour:
   useRoundedCards: 1
   textPadding: {x: 30, y: 26}
   minimumHeight: 160
+  choiceTextAlignment: 514
+  choiceTextOffset: {x: 0, y: 0}
+  authoredTextWidthFraction: 0.6
+  authoredBubbleTextUpwardOffset: 30
   floatSpeed: 1.5
   floatDistance: 10
   entranceDuration: 0.5
@@ -195,8 +199,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -17, y: 609}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: 175.35474, y: 627.2915}
+  m_SizeDelta: {x: 301.7954, y: 204.438}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5549812959707782372
 CanvasRenderer:
@@ -226,7 +230,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 98aa17d89981b574d883838584884e0e, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f6579c715666f064e8dc193add754c4e, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -266,6 +270,10 @@ MonoBehaviour:
   useRoundedCards: 0
   textPadding: {x: 30, y: 26}
   minimumHeight: 160
+  choiceTextAlignment: 514
+  choiceTextOffset: {x: 0, y: 0}
+  authoredTextWidthFraction: 0.6
+  authoredBubbleTextUpwardOffset: 30
   floatSpeed: 1.5
   floatDistance: 10
   entranceDuration: 0.75
@@ -305,8 +313,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 19.9}
-  m_SizeDelta: {x: 75, y: 75}
+  m_AnchoredPosition: {x: -10.923941, y: 21}
+  m_SizeDelta: {x: 143.41234, y: 75}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &877083675065223345
 CanvasRenderer:
