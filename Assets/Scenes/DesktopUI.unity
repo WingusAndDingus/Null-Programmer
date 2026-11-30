@@ -9189,10 +9189,6 @@ PrefabInstance:
       propertyPath: m_PresetInfoIsWorld
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 9018667690193706043, guid: 0511de8042961834e937f07a70cbffcb, type: 3}
-      propertyPath: browserClient.initialUrl
-      value: https://www.sfml-dev.org/
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
