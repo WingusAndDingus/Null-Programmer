@@ -15,6 +15,7 @@ public class DraggableWindow : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     
     private static readonly List<DraggableWindow> openWindows = new List<DraggableWindow>();
     private const int FirstWindowOrder = 100;
+    private const int WindowOrderSpacing = 10;
 
     private SortingGroup windowGroup;
     private Renderer[] windowRenderers;
@@ -204,7 +205,8 @@ public class DraggableWindow : MonoBehaviour, IBeginDragHandler, IDragHandler, I
             if (window.windowGroup == null)
                 continue;
 
-            int sortingOrder = FirstWindowOrder + i;
+            int sortingOrder =
+                FirstWindowOrder + (i * WindowOrderSpacing);
 
             // Sort the normal SpriteRenderer / Renderer portions of the window.
             window.windowGroup.sortingOrder = sortingOrder;
