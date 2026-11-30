@@ -153,7 +153,7 @@ MonoBehaviour:
     displayDuration: 0
     lineVariants: []
     choices: []
-    nextStepID: Day1_WaitZoom
+    nextStepID: Day1_WaitForEmail
     alternateNextStepID: 
     awardSkillKey: 
     narrativeEventKey: 
@@ -1024,6 +1024,36 @@ MonoBehaviour:
     awardSkillKey: 
     narrativeEventKey: 
     stepType: 10
+    exerciseIndex: 0
+    suspicionChange: 0
+    delayDuration: 0
+    NewSteveExpression: 0
+    targetSceneName: Night Screen
+    steveChallenge: {fileID: 0}
+  - musicCue: 0
+    soundCue: 0
+    message:
+      messageId: efbebe2a34184c19aec8e14506fee585
+      contactKey: friend
+      contactName: Friend
+      portrait: {fileID: 0}
+      text: 
+      isSystem: 0
+      replies: []
+      waitForReply: 0
+    stepID: Day1_WaitForEmail
+    speakerName: 
+    personality: 0
+    lineText: 
+    voiceClip: {fileID: 0}
+    displayDuration: 0
+    lineVariants: []
+    choices: []
+    nextStepID: Day1_WaitZoom
+    alternateNextStepID: 
+    awardSkillKey: 
+    narrativeEventKey: 
+    stepType: 17
     exerciseIndex: 0
     suspicionChange: 0
     delayDuration: 0

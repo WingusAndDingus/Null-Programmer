@@ -153,8 +153,12 @@ public enum NarrativeStepType
     EndScreenShare = 13,
     EndZoomCall = 14,
     WaitUntilRefactoFightCompleted = 15,
-    // New value must be explicit; never renumber existing serialized step values.
+    // New values must be explicit; never renumber existing serialized step values.
     DesktopTutorialOverlay = 16,
+    // Generic gate for days whose sequence must pause until the current day's email is opened.
+    // It checks the inbox's current state instead of relying on a one-shot event.
+    [InspectorName("Wait Until Email Read")]
+    WaitUntilEmailRead = 17,
     ReceiveMessage = 1000,
     Day3BoardExercise = 1001,
     Day3BoardEmail = 1002

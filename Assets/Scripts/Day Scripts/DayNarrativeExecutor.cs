@@ -243,6 +243,12 @@ public class DayNarrativeExecutor : MonoBehaviour
                 await NarrativeWaitHelpers.WaitForNarrativeEvent(stepData.narrativeEventKey, cancellationToken);
                 break;
 
+            case NarrativeStepType.WaitUntilEmailRead:
+                Debug.Log($"[DayNarrativeExecutor] Waiting for the Day {currentDayData.dayNumber} email to be read on step '{stepData.stepID}'...");
+                await NarrativeWaitHelpers.WaitForEmailRead(cancellationToken);
+                Debug.Log($"[DayNarrativeExecutor] Day {currentDayData.dayNumber} email has been read; continuing.");
+                break;
+
             case NarrativeStepType.EndScreenShare:
                 await WaitForCenterMonitorAsync(cancellationToken);
                 if (ZoomScreenShareController.Instance != null)

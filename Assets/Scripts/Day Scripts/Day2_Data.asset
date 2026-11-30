@@ -123,7 +123,7 @@ MonoBehaviour:
     displayDuration: 9.3
     lineVariants: []
     choices: []
-    nextStepID: Day2_WaitZoom
+    nextStepID: Day2_WaitForEmail
     alternateNextStepID: 
     awardSkillKey: 
     narrativeEventKey: 
@@ -160,7 +160,7 @@ MonoBehaviour:
     stepType: 1
     exerciseIndex: 0
     suspicionChange: 0
-    delayDuration: 0
+    delayDuration: 10
     NewSteveExpression: 0
     targetSceneName: Sleep
     steveChallenge: {fileID: 0}
@@ -2951,6 +2951,66 @@ MonoBehaviour:
     exerciseIndex: 0
     suspicionChange: 0
     delayDuration: 10
+    NewSteveExpression: 0
+    targetSceneName: Night Screen
+    steveChallenge: {fileID: 0}
+  - musicCue: 0
+    soundCue: 0
+    message:
+      messageId: d22ac5ce28ee472db78db2cd00864492
+      contactKey: friend
+      contactName: Friend
+      portrait: {fileID: 0}
+      text: 
+      isSystem: 0
+      replies: []
+      waitForReply: 0
+    stepID: Day2_WaitForEmail
+    speakerName: 
+    personality: 0
+    lineText: 
+    voiceClip: {fileID: 0}
+    displayDuration: 9.6
+    lineVariants: []
+    choices: []
+    nextStepID: Day2_AfterEmailDelay
+    alternateNextStepID: 
+    awardSkillKey: 
+    narrativeEventKey: 
+    stepType: 17
+    exerciseIndex: 0
+    suspicionChange: 0
+    delayDuration: 0
+    NewSteveExpression: 0
+    targetSceneName: Night Screen
+    steveChallenge: {fileID: 0}
+  - musicCue: 0
+    soundCue: 0
+    message:
+      messageId: b3f08a252f5b4253ab922834f7df36df
+      contactKey: friend
+      contactName: Friend
+      portrait: {fileID: 0}
+      text: 
+      isSystem: 0
+      replies: []
+      waitForReply: 0
+    stepID: Day2_AfterEmailDelay
+    speakerName: 
+    personality: 0
+    lineText: 
+    voiceClip: {fileID: 0}
+    displayDuration: 9.6
+    lineVariants: []
+    choices: []
+    nextStepID: Day2_WaitZoom
+    alternateNextStepID: 
+    awardSkillKey: 
+    narrativeEventKey: 
+    stepType: 4
+    exerciseIndex: 0
+    suspicionChange: 0
+    delayDuration: 5
     NewSteveExpression: 0
     targetSceneName: Night Screen
     steveChallenge: {fileID: 0}

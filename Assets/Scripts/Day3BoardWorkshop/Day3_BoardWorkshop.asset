@@ -33,14 +33,14 @@ MonoBehaviour:
     displayDuration: 4
     lineVariants: []
     choices: []
-    nextStepID: D3_Call
+    nextStepID: D3_WaitForEmail
     alternateNextStepID: 
     awardSkillKey: 
     narrativeEventKey: 
-    stepType: 1002
+    stepType: 4
     exerciseIndex: 0
     suspicionChange: 0
-    delayDuration: 0
+    delayDuration: 2
     NewSteveExpression: 0
     targetSceneName: Sleep
     steveChallenge: {fileID: 0}
@@ -1241,6 +1241,66 @@ MonoBehaviour:
     exerciseIndex: 0
     suspicionChange: 0
     delayDuration: 0
+    NewSteveExpression: 0
+    targetSceneName: Night Screen
+    steveChallenge: {fileID: 0}
+  - musicCue: 0
+    soundCue: 0
+    message:
+      messageId: 6d21b6adc05c4bdfafeb4dc5a1cadae5
+      contactKey: friend
+      contactName: Friend
+      portrait: {fileID: 0}
+      text: 
+      isSystem: 0
+      replies: []
+      waitForReply: 0
+    stepID: D3_WaitForEmail
+    speakerName: Me
+    personality: 0
+    lineText: 
+    voiceClip: {fileID: 0}
+    displayDuration: 4
+    lineVariants: []
+    choices: []
+    nextStepID: D3_AfterEmailDelay
+    alternateNextStepID: 
+    awardSkillKey: 
+    narrativeEventKey: 
+    stepType: 17
+    exerciseIndex: 0
+    suspicionChange: 0
+    delayDuration: 0
+    NewSteveExpression: 0
+    targetSceneName: Night Screen
+    steveChallenge: {fileID: 0}
+  - musicCue: 0
+    soundCue: 0
+    message:
+      messageId: 5f7a2e8b7c864d86abc6ba68690ae2d5
+      contactKey: friend
+      contactName: Friend
+      portrait: {fileID: 0}
+      text: 
+      isSystem: 0
+      replies: []
+      waitForReply: 0
+    stepID: D3_AfterEmailDelay
+    speakerName: Me
+    personality: 0
+    lineText: 
+    voiceClip: {fileID: 0}
+    displayDuration: 4
+    lineVariants: []
+    choices: []
+    nextStepID: D3_Call
+    alternateNextStepID: 
+    awardSkillKey: 
+    narrativeEventKey: 
+    stepType: 4
+    exerciseIndex: 0
+    suspicionChange: 0
+    delayDuration: 5
     NewSteveExpression: 0
     targetSceneName: Night Screen
     steveChallenge: {fileID: 0}
