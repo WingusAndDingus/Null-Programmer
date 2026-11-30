@@ -33,7 +33,7 @@ MonoBehaviour:
     displayDuration: 5
     lineVariants: []
     choices: []
-    nextStepID: WaitZoom
+    nextStepID: WaitForEmail
     alternateNextStepID: 
     awardSkillKey: 
     narrativeEventKey: 
@@ -1075,6 +1075,66 @@ MonoBehaviour:
     exerciseIndex: 0
     suspicionChange: 0
     delayDuration: 0
+    NewSteveExpression: 4
+    targetSceneName: Night Screen
+    steveChallenge: {fileID: 0}
+  - musicCue: 0
+    soundCue: 0
+    message:
+      messageId: 14dfd0d6140a4dcca8dce30e7da7f397
+      contactKey: friend
+      contactName: Friend
+      portrait: {fileID: 0}
+      text: 
+      isSystem: 0
+      replies: []
+      waitForReply: 0
+    stepID: WaitForEmail
+    speakerName: 
+    personality: 0
+    lineText: 
+    voiceClip: {fileID: 0}
+    displayDuration: 4
+    lineVariants: []
+    choices: []
+    nextStepID: AfterEmailDelay
+    alternateNextStepID: 
+    awardSkillKey: 
+    narrativeEventKey: 
+    stepType: 17
+    exerciseIndex: 0
+    suspicionChange: 0
+    delayDuration: 0
+    NewSteveExpression: 4
+    targetSceneName: Night Screen
+    steveChallenge: {fileID: 0}
+  - musicCue: 0
+    soundCue: 0
+    message:
+      messageId: e2ddd19c435b40268f9f87133fac5207
+      contactKey: friend
+      contactName: Friend
+      portrait: {fileID: 0}
+      text: 
+      isSystem: 0
+      replies: []
+      waitForReply: 0
+    stepID: AfterEmailDelay
+    speakerName: 
+    personality: 0
+    lineText: 
+    voiceClip: {fileID: 0}
+    displayDuration: 4
+    lineVariants: []
+    choices: []
+    nextStepID: WaitZoom
+    alternateNextStepID: 
+    awardSkillKey: 
+    narrativeEventKey: 
+    stepType: 4
+    exerciseIndex: 0
+    suspicionChange: 0
+    delayDuration: 5
     NewSteveExpression: 4
     targetSceneName: Night Screen
     steveChallenge: {fileID: 0}

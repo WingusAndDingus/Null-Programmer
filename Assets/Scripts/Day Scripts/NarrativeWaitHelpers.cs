@@ -72,6 +72,27 @@ public class NarrativeWaitHelpers
     }
 
     /// <summary>
+    /// Pauses the sequence until the email currently shown by IntegratedMailInbox has been read.
+    /// This checks persistent inbox state instead of a one-shot event, so it also succeeds when
+    /// the player opened the email before the narrative reached the wait step.
+    /// </summary>
+    public static async Task WaitForEmailRead(CancellationToken token = default)
+    {
+        while (true)
+        {
+            token.ThrowIfCancellationRequested();
+
+            IntegratedMailInbox inbox = UnityEngine.Object.FindAnyObjectByType<IntegratedMailInbox>();
+            if (inbox != null && inbox.IsRead)
+            {
+                return;
+            }
+
+            await Task.Yield();
+        }
+    }
+
+    /// <summary>
     /// Waits for one named narrative event. Used by Day 5 for the email and mini-game,
     /// but intentionally generic so later days can reuse it.
     /// </summary>
