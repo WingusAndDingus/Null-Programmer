@@ -573,8 +573,6 @@ public class DialogueManager : MonoBehaviour
 
         choiceViewport.offsetMin = choiceViewport.offsetMax = Vector2.zero;
 
-        if (choiceMask != null)
-            choiceMask.enabled = !usingDay5ChoicePlacement;
     }
 
     private void LayoutChoices(bool animate)
@@ -589,6 +587,12 @@ public class DialogueManager : MonoBehaviour
         choiceScroll.StopMovement();
         choiceScroll.vertical = !usingDay5ChoicePlacement && plan.contentHeight > size.y + 0.5f;
         choiceScroll.enabled = choiceScroll.vertical;
+
+        // Thought bubbles intentionally may extend beyond the nominal choice viewport.
+        // Keep the mask disabled on every day so authored bubble artwork is never clipped.
+        // ScrollRect behavior is left unchanged; this only removes visual clipping.
+        if (choiceMask != null)
+            choiceMask.enabled = false;
         for (int i = 0; i < activeBubbles.Count; i++)
         {
             var bubble = activeBubbles[i].GetComponent<DialogueBubble>();
