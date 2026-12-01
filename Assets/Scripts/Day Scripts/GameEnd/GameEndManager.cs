@@ -23,6 +23,10 @@ public class GameEndManager : MonoBehaviour
     private Sprite standardUmlSprite;
     private bool showUml = true;
 
+    [Header("High-quality ending reward")]
+    [SerializeField] private string battleshipSourceUrl = "https://github.com/jcooper-6/battleship-sfml";
+    private Button battleshipSourceButton;
+
     void Start()
     {
         if (canvasGroup != null) canvasGroup.alpha = 0f;
@@ -31,7 +35,7 @@ public class GameEndManager : MonoBehaviour
 
     
     public void SetupEndScreen(string title, string feedback, Sprite standardUML, Color titleColor,
-        bool showUml = true)
+        bool showUml = true, bool showSourceCode = false)
     {
         IsEndScreenActive = true;
         
@@ -42,6 +46,7 @@ public class GameEndManager : MonoBehaviour
         standardUmlSprite = standardUML;
         this.showUml = showUml;
         SetUmlButtonVisible(showUml);
+        ConfigureBattleshipSourceButton(showSourceCode);
 
         if (canvasGroup != null) StartCoroutine(FadeInRoutine());
     }
@@ -72,6 +77,50 @@ public class GameEndManager : MonoBehaviour
                 }
             }
         }
+    }
+
+    // Reuse the existing UML button style and horizontal layout. No Unity scene
+    // hierarchy edits or new serialized scene references are necessary.
+    private void ConfigureBattleshipSourceButton(bool visible)
+    {
+        if (battleshipSourceButton == null)
+        {
+            Button template = null;
+            foreach (Button button in GetComponentsInChildren<Button>(true))
+            {
+                if (button.gameObject.name == "ViewSteveUML")
+                {
+                    template = button;
+                    break;
+                }
+            }
+
+            if (template == null)
+            {
+                Debug.LogWarning("[GameEndManager] ViewSteveUML button not found; source link cannot be created.", this);
+                return;
+            }
+
+            GameObject copy = Instantiate(template.gameObject, template.transform.parent, false);
+            copy.name = "ViewBattleshipSourceButton";
+            copy.transform.SetAsLastSibling();
+            battleshipSourceButton = copy.GetComponent<Button>();
+            // Clear the clone's inspector-bound OpenSteveUML action before adding ours.
+            battleshipSourceButton.onClick = new Button.ButtonClickedEvent();
+            battleshipSourceButton.onClick.AddListener(OpenBattleshipSource);
+
+            TMP_Text label = copy.GetComponentInChildren<TMP_Text>(true);
+            if (label != null) label.text = "VIEW BATTLESHIP SOURCE";
+            else Debug.LogWarning("[GameEndManager] Source button has no TMP text child.", this);
+        }
+
+        battleshipSourceButton.gameObject.SetActive(visible);
+    }
+
+    public void OpenBattleshipSource()
+    {
+        if (!string.IsNullOrWhiteSpace(battleshipSourceUrl))
+            Application.OpenURL(battleshipSourceUrl);
     }
 
     // --- Button Methods ---

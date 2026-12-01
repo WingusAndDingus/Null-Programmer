@@ -264,8 +264,15 @@ public sealed class GameEndEvaluator : MonoBehaviour
                 break;
         }
 
+        // These are the three high-code-quality routes. The mystery-only secret
+        // ending intentionally does not reveal the finished code repository.
+        bool highCodeEnding = evaluatedEnding == GameEndingType.UltimateMentor ||
+                              evaluatedEnding == GameEndingType.PerfectionistTrap ||
+                              evaluatedEnding == GameEndingType.ArchitectRedemption;
+
         uiManager.SetupEndScreen(title, body, standardUmlSprite, titleColor,
-            showUml: evaluatedEnding != GameEndingType.SegmentationFaultOfSoul);
+            showUml: evaluatedEnding != GameEndingType.SegmentationFaultOfSoul,
+            showSourceCode: highCodeEnding);
     }
 
     private void ClosePresentation()

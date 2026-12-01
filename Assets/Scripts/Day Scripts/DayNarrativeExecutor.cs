@@ -577,6 +577,12 @@ public class DayNarrativeExecutor : MonoBehaviour
         if (string.IsNullOrEmpty(playerInput) || challengeData == null || challengeData.acceptedAnswers == null)
             return false;
 
+        // Only the Day 1 entry-point task gets the flexible structural check.
+        // Other challenges keep their authored acceptedAnswers behavior.
+        if (challengeData.name == "Day1_SteveChallenge" &&
+            BattleshipEntryPointValidator.IsValid(playerInput))
+            return true;
+
         string cleanPlayerInput = playerInput.Trim();
 
         foreach (string accepted in challengeData.acceptedAnswers)
