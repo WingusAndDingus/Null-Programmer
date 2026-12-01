@@ -164,9 +164,15 @@ public sealed class IntegratedMailInbox : MonoBehaviour
         {
             return IsRead;
         }
+        
+        if (GameManager.Instance.CurrentDay == 2)
+            return GameManager.Instance.Day2EmailRead;
 
         if (GameManager.Instance.CurrentDay == 3)
             return NullProgrammer.Day3Workshop.WorkshopSession.Get().emailRead;
+        
+        if (GameManager.Instance.CurrentDay == 4)
+            return GameManager.Instance.Day4EmailRead;
 
         return GameManager.Instance.CurrentDay == 5
             ? GameManager.Instance.Day5EmailRead
@@ -189,6 +195,14 @@ public sealed class IntegratedMailInbox : MonoBehaviour
             currentSender = sender;
             currentSubject = day1Subject;
             currentBody = day1Body;
+            return;
+        }
+        
+        if (Application.isPlaying && GameManager.Instance != null && GameManager.Instance.CurrentDay == 2)
+        {
+            currentSender = "Steve";
+            currentSubject = "Tuesday: Battleship Board Improvements";
+            currentBody = "Hey,\n\nI've been working on the Battleship board and ran into a few issues that I could use your help with.\n - Positioning: Some of the graphical elements aren't appearing where I expected them to.\n - Loops: I've noticed that some of my code is repetitive, and I think there might be a better way to generate the board using loops.\n - Resizing: I'm having trouble getting some of the graphical elements to display at the correct size.\n - Regression Testing: Once we've made these changes, I'd like to make sure we haven't accidentally broken anything that was already working.\nI'm still getting familiar with SFML, so I'd really appreciate your help figuring these things out. I've been looking through the documentation, but I'm not entirely sure how to approach some of these problems.\nLet me know when you're ready to get started!\nThanks,\nSteve";
             return;
         }
 

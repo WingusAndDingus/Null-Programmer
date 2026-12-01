@@ -210,6 +210,8 @@ public class GameManager : MonoBehaviour
 
     public bool EmailRead { get; private set; }
     public bool Day5EmailRead { get; private set; }
+    public bool Day2EmailRead { get; private set; }
+    public bool Day4EmailRead { get; private set; }
     public bool ReplyAvailable { get; private set; }
     public int ReplyStage { get; private set; }
     public bool ReplyCompleted => ReplyStage >= 2;
@@ -750,6 +752,16 @@ public class GameManager : MonoBehaviour
         EmailRead = true;
         //Debug.Log("[GameManager] MarkEmailRead called. EmailRead set to true.");
     }
+    
+    public void MarkDay2EmailRead()
+    {
+        Day2EmailRead = true;
+    }
+    
+    public void MarkDay4EmailRead()
+    {
+        Day4EmailRead = true;
+    }
 
     public void MarkDay5EmailRead()
     {
@@ -1110,6 +1122,8 @@ public class GameManager : MonoBehaviour
         windowStates.Clear();
         nextWindowStackOrder = 0;
         EmailRead = false;
+        Day2EmailRead = false;
+        Day4EmailRead = false;
         Day5EmailRead = false;
         ReplyAvailable = false;
         ReplyStage = 0;
