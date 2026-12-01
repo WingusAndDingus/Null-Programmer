@@ -105,6 +105,8 @@ public class RefactoFightManager : MonoBehaviour
     private int pendingSuspicionStat = 0;
     private int pendingCodeQuality = 0;
 
+    private int pendingCorrectMCQs = 0;
+
     // Visual State
     private Vector3 originalFeedbackPos;
     private Color trueBossHeaderColor;
@@ -238,13 +240,16 @@ public class RefactoFightManager : MonoBehaviour
 
     public void OnContinueClicked()
     {
+        for (int i = 0; i < pendingCorrectMCQs; i++)
+                {
+                    PersonalitySkills.TryAwardMilestone($"MCQ {i + 1} Correct");
+                }
         // Apply all buffered stats ONLY if this is the player's first time finishing the game
         if (PlayerPrefs.GetInt("RefactoFightCompleted", 0) == 0 && GameManager.Instance != null)
         {
             if (pendingArchitectStat > 0) GameManager.Instance.ChangeGrandArchitectStat(pendingArchitectStat);
             if (pendingSuspicionStat > 0) GameManager.Instance.ChangeSteveSuspicion(pendingSuspicionStat);
             if (pendingCodeQuality != 0) GameManager.Instance.ChangeCodeQualityStat(pendingCodeQuality);
-            
             // Lock stat gains for all future playthroughs
             PlayerPrefs.SetInt("RefactoFightCompleted", 1);
             PlayerPrefs.Save();
@@ -263,7 +268,7 @@ public class RefactoFightManager : MonoBehaviour
         
         perfectHits = 0; goodHits = 0; misses = 0; earlyMisses = 0;
         pendingArchitectStat = 0; pendingSuspicionStat = 0; pendingCodeQuality = 0;
-        
+        pendingCorrectMCQs = 0;
         musicSource.clip = globalBattleMusic;
         musicSource.loop = true;
     }
@@ -571,6 +576,7 @@ public class RefactoFightManager : MonoBehaviour
         {
             RegisterHit("CORRECT!", 0f, -mcqHealAmount, Color.green, 1.5f, lane); 
             pendingArchitectStat += 10; 
+            pendingCorrectMCQs++;
         }
         else
         {

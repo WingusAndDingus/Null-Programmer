@@ -319,7 +319,7 @@ MonoBehaviour:
     choices: []
     nextStepID: 1-wait
     alternateNextStepID: 
-    awardSkillKey: 
+    awardSkillKey: 1a
     narrativeEventKey: 
     stepType: 0
     exerciseIndex: 0
@@ -919,7 +919,7 @@ MonoBehaviour:
     choices: []
     nextStepID: day_end_exp
     alternateNextStepID: 
-    awardSkillKey: 
+    awardSkillKey: Refacto_Success
     narrativeEventKey: 
     stepType: 0
     exerciseIndex: 0

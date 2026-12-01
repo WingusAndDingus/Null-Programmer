@@ -214,6 +214,15 @@ public sealed class IntegratedMailInbox : MonoBehaviour
             return;
         }
 
+        if (Application.isPlaying && GameManager.Instance != null && GameManager.Instance.CurrentDay == 4)
+        {
+            currentSender = "Steve";
+            currentSubject = "Thursday: GameManager class";
+            currentBody = "Hey, \n\nThe placement code we developed yesterday is working well. But overall our codebase is starting to get messy. I think it's about time we implement a GameManager class to organize our code and keep everything running smoothly. I'll give you a call soon.\n\n- Steve";
+
+            return;
+        }
+
         if (IsDay5Message())
         {
             currentSender = Day5Sender;
