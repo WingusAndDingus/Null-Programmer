@@ -15,6 +15,20 @@ namespace NullProgrammer.Day3Workshop
         private TaskCompletionSource<bool> pending;
         private int pendingExercise = -1;
         private WorkshopWindow view;
+        private bool hasOpenedExercise;
+
+        internal static bool IsFirstExerciseWaitingForIDE
+        {
+            get
+            {
+                var manager = GameManager.Instance;
+                return manager != null && manager.CurrentDay == 3 &&
+                    manager.TryGetComponent<WorkshopSession>(out var session) &&
+                    session.pendingExercise == 0 && session.pending != null &&
+                    !session.pending.Task.IsCompleted && !session.hasOpenedExercise;
+            }
+        }
+
         public static WorkshopSession Get()
         {
             var gm = GameManager.EnsureInstance();
@@ -48,6 +62,7 @@ namespace NullProgrammer.Day3Workshop
             if (session.submitted[exercise]) return;
             if (session.pending != null) throw new InvalidOperationException("Another board exercise is waiting.");
             session.pendingExercise = exercise;
+            session.hasOpenedExercise = false;
             var completion = new TaskCompletionSource<bool>();
             session.pending = completion;
             Debug.Log("Wednesday: click the desktop IDE icon to test " + WorkshopLesson.Titles[exercise]);
@@ -71,6 +86,7 @@ namespace NullProgrammer.Day3Workshop
                 else view = gameObject.AddComponent<WorkshopWindow>();
             }
             view.Show(this, pendingExercise);
+            hasOpenedExercise = true;
         }
         public bool Submit(int exercise)
         {

@@ -2,6 +2,8 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using NullProgrammer.Day3Workshop;
 
 /// <summary>Email state stays on the icon while the existing window is hidden/shown.</summary>
 [DisallowMultipleComponent]
@@ -14,6 +16,7 @@ public sealed class IntegratedMailInbox : MonoBehaviour
     [SerializeField] private Canvas contentCanvas;
     [SerializeField] private Canvas notificationCanvas;
     [SerializeField] private RectTransform unreadBadge;
+    [SerializeField] private SpriteRenderer day3IdeIcon;
     [SerializeField] private Text inboxLabel;
     [SerializeField] private TMP_Text inboxLabelTMP;
     [SerializeField] private Text rowLabel;
@@ -64,6 +67,7 @@ public sealed class IntegratedMailInbox : MonoBehaviour
     public DraggableWindow Drag => drag;
     public Canvas ContentCanvas => contentCanvas;
     public SpriteRenderer WindowBody => windowBody;
+    private RectTransform day3IdeBadge;
 
     private static void SetLabel(Text legacy, TMP_Text tmp, string value)
     {
@@ -230,6 +234,7 @@ public sealed class IntegratedMailInbox : MonoBehaviour
     {
         if (window != null && window.activeInHierarchy) FitContents();
         PositionBadge();
+        UpdateDay3IdeBadge();
     }
 
     public void FitContents()
@@ -270,9 +275,63 @@ public sealed class IntegratedMailInbox : MonoBehaviour
             unreadBadge.anchoredPosition = local;
     }
 
+    private void UpdateDay3IdeBadge()
+    {
+        bool showBadge = day3IdeIcon != null && day3IdeIcon.enabled &&
+            day3IdeIcon.gameObject.activeInHierarchy &&
+            notificationCanvas != null && notificationCanvas.isActiveAndEnabled &&
+            SceneManager.GetActiveScene() == gameObject.scene &&
+            WorkshopSession.IsFirstExerciseWaitingForIDE;
+
+        if (showBadge && TryPositionDay3Badge(out Vector2 position))
+        {
+            if (day3IdeBadge == null)
+            {
+                day3IdeBadge = Instantiate(unreadBadge, notificationCanvas.transform, false);
+                day3IdeBadge.name = "Day 3 IDE Badge";
+                foreach (var graphic in day3IdeBadge.GetComponentsInChildren<Graphic>(true))
+                    graphic.raycastTarget = false;
+            }
+
+            day3IdeBadge.anchoredPosition = position;
+            if (!day3IdeBadge.gameObject.activeSelf)
+                day3IdeBadge.gameObject.SetActive(true);
+        }
+        else
+        {
+            HideDay3Badge();
+        }
+    }
+
+    private bool TryPositionDay3Badge(out Vector2 position)
+    {
+        position = default;
+        var camera = Camera.main;
+        if (camera == null) return false;
+
+        Vector3 corner = day3IdeIcon.bounds.max;
+        corner.z = day3IdeIcon.bounds.center.z;
+        Vector3 screen = camera.WorldToScreenPoint(corner);
+        return screen.z > 0 && camera.pixelRect.Contains((Vector2)screen) &&
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                (RectTransform)notificationCanvas.transform, screen, null, out position);
+    }
+
+    private void OnDisable()
+    {
+        HideDay3Badge();
+    }
+
+    private void HideDay3Badge()
+    {
+        if (day3IdeBadge != null && day3IdeBadge.gameObject.activeSelf)
+            day3IdeBadge.gameObject.SetActive(false);
+    }
+
     private void OnDestroy()
     {
         if (emailButton != null) emailButton.onClick.RemoveListener(ReadEmail);
+        if (day3IdeBadge != null) Destroy(day3IdeBadge.gameObject);
     }
 
 #if UNITY_EDITOR
