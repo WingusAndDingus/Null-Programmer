@@ -208,7 +208,7 @@ MonoBehaviour:
     stepID: D3_ArchitectIntro
     speakerName: The Grand Architect
     personality: 2
-    lineText: A Tile represents one cell. The Board owns the grid and coordinates operations that involve several cells. Let us start with the direction a ship grows.
+    lineText: 'A Tile represents one cell. The Board owns the grid and tracks which tiles each ship occupies. Let''s check how it handles a vertical ship.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
@@ -236,11 +236,11 @@ MonoBehaviour:
       replies: []
       waitForReply: 0
     stepID: D3_SentinelIntro
-    speakerName: The Sentinel
-    personality: 4
-    lineText: We can test privately without pretending everything works. Click the IDE, place a vertical ship, and watch which cells the code actually changes.
+    speakerName: The Pragmatist
+    personality: 3
+    lineText: 'Click the IDE icon on your desktop to open the board workshop. Place a vertical ship and watch which cells change.'
     voiceClip: {fileID: 0}
-    displayDuration: 4
+    displayDuration: 7
     lineVariants: []
     choices: []
     nextStepID: D3_Test0
@@ -296,14 +296,14 @@ MonoBehaviour:
       replies: []
       waitForReply: 0
     stepID: D3_OrientationReview
-    speakerName: The Grand Architect
-    personality: 2
-    lineText: A vertical ship changes its row for each segment; a horizontal ship changes its column. The Board keeps that row/column convention consistent.
+    speakerName: The Detective
+    personality: 6
+    lineText: 'Look at the changed cells. They share a column, but each segment is one row farther down. A horizontal ship would change columns instead.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants:
     - requiredLevel: 2
-      lineText: The occupied-cell function separates board coordinates from pixels. Each segment is start + i times a direction vector; the tiles need not guess their neighbors.
+      lineText: 'Compare the start and end cells. A vertical ship changes only the row; a horizontal ship changes only the column. You can check that before looking at a single pixel.'
       voiceClip: {fileID: 0}
     choices: []
     nextStepID: D3_OrientationCheck
@@ -359,14 +359,14 @@ MonoBehaviour:
       replies: []
       waitForReply: 0
     stepID: D3_BoundsReview
-    speakerName: The Sentinel
-    personality: 4
-    lineText: Checking the starting tile is not enough. Every segment needs a valid row and column before the Board reads or writes that tile.
+    speakerName: The Grand Architect
+    personality: 2
+    lineText: 'A valid starting tile tells us nothing about the remaining segments. The Board must check every row and column before it accesses the grid.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants:
     - requiredLevel: 2
-      lineText: The invariant is 0 <= row < rows and 0 <= column < columns for every segment. Equal-to-size is outside the array; test a rectangular board and both orientations.
+      lineText: 'Enforce 0 <= row < rows and 0 <= column < columns for every segment. Try a rectangular board to make sure the code uses the right limit for each axis.'
       voiceClip: {fileID: 0}
     choices: []
     nextStepID: D3_BoundsCheck
@@ -422,14 +422,14 @@ MonoBehaviour:
       replies: []
       waitForReply: 0
     stepID: D3_OverlapReview
-    speakerName: The Sentinel
-    personality: 4
-    lineText: The broken loop wrote the first segments before discovering a collision. Checking the complete footprint first prevents half a ship from surviving a rejected placement.
+    speakerName: The Detective
+    personality: 6
+    lineText: 'See the leftover cells before the collision point? The old loop marked them as occupied before it discovered the overlap, even though it rejected the ship.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants:
     - requiredLevel: 2
-      lineText: 'Treat placement as a small transaction: construct the candidate cells, validate all of them, then commit the mutation. Failure preserves the previous board exactly.'
+      lineText: 'Compare the board before and after the rejection. Both states should match exactly. Even one newly occupied tile exposes a write that happened before validation was complete.'
       voiceClip: {fileID: 0}
     choices: []
     nextStepID: D3_FriendMessage
@@ -487,12 +487,12 @@ MonoBehaviour:
     stepID: D3_RenderReview
     speakerName: The Grand Architect
     personality: 2
-    lineText: The Board data was right, but the drawing used the wrong mapping. Columns become x, rows become y, and cellSize converts those units into pixels.
+    lineText: 'The occupied cells are correct, but the ship sprite is offset. In SFML, the column controls x and the row controls y. Multiply each by the tile size to get a pixel position.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants:
     - requiredLevel: 2
-      lineText: With the shape origin at its top-left and no board offset, setPosition({column * cellSize, row * cellSize}) aligns graphics to data. setSize describes the length along the correct axis.
+      lineText: 'With a top-left origin and no board offset, setPosition({column * cellSize, row * cellSize}) aligns the ship with the Board. Check the drawable''s size too: orientation determines which axis gets the long dimension.'
       voiceClip: {fileID: 0}
     choices: []
     nextStepID: D3_RenderCheck
@@ -520,20 +520,20 @@ MonoBehaviour:
     stepID: D3_OrientationCheck
     speakerName: The Grand Architect
     personality: 2
-    lineText: If a ship is vertical, which coordinate changes for each segment?
+    lineText: 'When a ship grows vertically, which coordinate changes with each segment?'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
     choices:
-    - choiceText: The row changes; the column stays fixed.
+    - choiceText: 'The row changes; the column stays fixed.'
       personality: 2
       personalityStatChange: 1
       targetStepOnClick: D3_OrientationCorrect
       suspicionChange: 0
       requiredLevel: 0
       choiceGroup: 
-    - choiceText: The column changes; the row stays fixed.
-      personality: 4
+    - choiceText: 'The column changes; the row stays fixed.'
+      personality: 3
       personalityStatChange: 0
       targetStepOnClick: D3_OrientationRetry
       suspicionChange: 0
@@ -562,9 +562,9 @@ MonoBehaviour:
       replies: []
       waitForReply: 0
     stepID: D3_OrientationRetry
-    speakerName: The Grand Architect
-    personality: 2
-    lineText: You've swapped the axes, Sentinel. Changing the column moves across the board; a vertical ship changes its row while keeping its column fixed.
+    speakerName: The Detective
+    personality: 6
+    lineText: 'Follow the highlighted cells down the board. Their column stays the same. Changing columns would move the ship sideways.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
@@ -592,9 +592,9 @@ MonoBehaviour:
       replies: []
       waitForReply: 0
     stepID: D3_OrientationCorrect
-    speakerName: The Grand Architect
-    personality: 2
-    lineText: 'Exactly. Each segment advances one row down the board while staying in the same column. Next, try a ship near the bottom edge: its starting cell can be valid even when later segments are not.'
+    speakerName: The Pragmatist
+    personality: 3
+    lineText: 'Right. Now try starting a vertical ship near the bottom edge. The starting tile can fit even when the rest of the ship won''t.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
@@ -622,22 +622,22 @@ MonoBehaviour:
       replies: []
       waitForReply: 0
     stepID: D3_BoundsCheck
-    speakerName: The Sentinel
-    personality: 4
-    lineText: There are eight columns numbered from zero. Is column eight valid?
+    speakerName: The Pragmatist
+    personality: 3
+    lineText: 'Quick edge check. The board has eight columns numbered from zero. Can a ship occupy column eight?'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
     choices:
-    - choiceText: There are eight columns, so column eight should fit.
+    - choiceText: 'There are eight columns, so the largest valid index is eight.'
       personality: 2
       personalityStatChange: 0
       targetStepOnClick: D3_BoundsRetry
       suspicionChange: 0
       requiredLevel: 0
       choiceGroup: 
-    - choiceText: No. Valid columns are zero through seven.
-      personality: 4
+    - choiceText: 'Skip column eight. The last valid index is seven.'
+      personality: 3
       personalityStatChange: 1
       targetStepOnClick: D3_BoundsCorrect
       suspicionChange: 0
@@ -666,9 +666,9 @@ MonoBehaviour:
       replies: []
       waitForReply: 0
     stepID: D3_BoundsRetry
-    speakerName: The Sentinel
-    personality: 4
-    lineText: Architect, eight is the number of columns, not the last index. With zero-based indexing the columns are zero through seven, so column eight is outside the board.
+    speakerName: The Detective
+    personality: 6
+    lineText: 'Count the labels from zero through seven. That''s eight columns already. A segment in column eight is one tile past the edge.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
@@ -696,9 +696,9 @@ MonoBehaviour:
       replies: []
       waitForReply: 0
     stepID: D3_BoundsCorrect
-    speakerName: The Sentinel
-    personality: 4
-    lineText: Good. Next we need to reject overlap without leaving partial changes. The existing ship is blue; try starting to its left.
+    speakerName: The Pragmatist
+    personality: 3
+    lineText: 'Good. Next, try placing a ship across the blue one. Start to its left so the collision happens after the first segment.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
@@ -764,22 +764,22 @@ MonoBehaviour:
       replies: []
       waitForReply: 0
     stepID: D3_OverlapCheck
-    speakerName: The Sentinel
-    personality: 4
-    lineText: Why did we separate validation from writing the cells?
+    speakerName: The Detective
+    personality: 6
+    lineText: 'What change would keep a rejected ship from leaving partially occupied cells?'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
     choices:
-    - choiceText: So failure cannot leave the board partly modified.
-      personality: 4
+    - choiceText: 'Validate all the target cells before writing to any of them.'
+      personality: 2
       personalityStatChange: 1
       targetStepOnClick: D3_OverlapCorrect
       suspicionChange: 0
       requiredLevel: 0
       choiceGroup: 
-    - choiceText: So the ship graphic draws faster.
-      personality: 2
+    - choiceText: 'Check and write each cell as we go, then stop at the first collision.'
+      personality: 3
       personalityStatChange: 0
       targetStepOnClick: D3_OverlapRetry
       suspicionChange: 0
@@ -808,9 +808,9 @@ MonoBehaviour:
       replies: []
       waitForReply: 0
     stepID: D3_OverlapRetry
-    speakerName: The Sentinel
-    personality: 4
-    lineText: Architect, drawing speed does not explain the leftover cells. Checking and writing one segment at a time can leave a partial ship behind; validate the entire footprint before writing any cells.
+    speakerName: The Detective
+    personality: 6
+    lineText: 'Stopping at the collision leaves every earlier write in place. Check every target cell first so the Board has nothing to undo if one fails.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
@@ -838,9 +838,9 @@ MonoBehaviour:
       replies: []
       waitForReply: 0
     stepID: D3_OverlapCorrect
-    speakerName: The Sentinel
-    personality: 4
-    lineText: Exactly. Validate every target cell first, then commit the placement. A rejected ship must leave the board unchanged; next we can check whether the SFML graphic matches those cells.
+    speakerName: The Grand Architect
+    personality: 2
+    lineText: 'Exactly. The Board validates the entire placement before writing any cells. Next, check whether the SFML drawing matches those occupied cells.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
@@ -868,22 +868,22 @@ MonoBehaviour:
       replies: []
       waitForReply: 0
     stepID: D3_RenderCheck
-    speakerName: The Grand Architect
-    personality: 2
-    lineText: The occupied cells are correct but the ship appears in the wrong place. Where should we investigate first?
+    speakerName: The Detective
+    personality: 6
+    lineText: 'The grid highlights the right tiles, but the ship is drawn somewhere else. Where would you look first?'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
     choices:
-    - choiceText: Change the occupied cells until they match the graphic.
-      personality: 4
+    - choiceText: 'Swap row and column in the Board''s placement code.'
+      personality: 2
       personalityStatChange: 0
       targetStepOnClick: D3_RenderRetry
       suspicionChange: 0
       requiredLevel: 0
       choiceGroup: 
-    - choiceText: The conversion from row/column to pixel position.
-      personality: 2
+    - choiceText: 'Check how the drawing code converts rows and columns into pixels.'
+      personality: 6
       personalityStatChange: 1
       targetStepOnClick: D3_RenderCorrect
       suspicionChange: 0
@@ -912,9 +912,9 @@ MonoBehaviour:
       replies: []
       waitForReply: 0
     stepID: D3_RenderRetry
-    speakerName: The Grand Architect
-    personality: 2
-    lineText: 'Sentinel, moving correct board data would only hide the drawing error. Keep the occupied cells and fix the SFML position: column becomes x and row becomes y, both scaled by cell size.'
+    speakerName: The Detective
+    personality: 6
+    lineText: 'The highlighted tiles already agree with the placement. Swapping row and column in the Board would break that. Check how the sprite converts the column to x and the row to y.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
@@ -942,9 +942,9 @@ MonoBehaviour:
       replies: []
       waitForReply: 0
     stepID: D3_RenderCorrect
-    speakerName: The Grand Architect
-    personality: 2
-    lineText: 'Exactly. Now run the whole build: orientation, boundaries, overlap, unchanged state on failure, and visual alignment.'
+    speakerName: The Pragmatist
+    personality: 3
+    lineText: 'Run the full test suite before we call Steve. Check orientation, edges, overlap, unchanged cells after rejection, and whether the sprite lines up with the grid.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
@@ -1002,9 +1002,9 @@ MonoBehaviour:
       replies: []
       waitForReply: 0
     stepID: D3_FinalVoices
-    speakerName: The Sentinel
-    personality: 4
-    lineText: 'The regression suite passes. You can use the same habit in Minesweeper: keep cell data consistent, protect array boundaries, and make the SFML view reflect that data.'
+    speakerName: The Pragmatist
+    personality: 3
+    lineText: 'All tests pass. Let''s call Steve. He''ll want to know why a rejected ship can no longer change the Board.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []

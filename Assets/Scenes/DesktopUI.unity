@@ -10647,6 +10647,7 @@ MonoBehaviour:
   contentCanvas: {fileID: 1853899569}
   notificationCanvas: {fileID: 511888388}
   unreadBadge: {fileID: 1487192276}
+  day3IdeIcon: {fileID: 862351250}
   inboxLabel: {fileID: 0}
   inboxLabelTMP: {fileID: 728232277}
   rowLabel: {fileID: 0}

@@ -72,7 +72,7 @@ public sealed class Day3WorkshopTests
     }
 
     [Test]
-    public void WednesdayContainsEveryWorkshopAndBothVoices()
+    public void WednesdayContainsEveryWorkshopAndAllThreeVoices()
     {
         object day = AssetDatabase.LoadAssetAtPath(
             "Assets/Scripts/Day3BoardWorkshop/Day3_BoardWorkshop.asset",
@@ -95,8 +95,9 @@ public sealed class Day3WorkshopTests
 
         CollectionAssert.AreEquivalent(new[] { 0, 1, 2, 3, 4 }, indices);
 
-        Assert.That(
-            voices.Contains("GrandArchitect") && voices.Contains("Sentinel"),
-            Is.True);
+        voices.Remove("None");
+        voices.Remove("InternalMonologue");
+        CollectionAssert.AreEquivalent(
+            new[] { "GrandArchitect", "Pragmatist", "Detective" }, voices);
     }
 }
