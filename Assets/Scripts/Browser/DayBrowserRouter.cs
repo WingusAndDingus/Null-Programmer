@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [Serializable]
 public class DayBrowserUrlRule
@@ -35,16 +36,31 @@ public class DayBrowserRouter : MonoBehaviour
 
     private void Start()
     {
-        gameManager = GameManager.EnsureInstance();
-
-        EvaluateGameState();
+        TryEvaluateGameState();
     }
 
     private void Update()
     {
-        if (gameManager == null)
+        TryEvaluateGameState();
+    }
+
+    private void TryEvaluateGameState()
+    {
+        // The persistent browser may now start on the title screen.
+        // Do not create or bind the gameplay GameManager until a monitor
+        // scene is active. Otherwise EnsureInstance could create a default
+        // GameManager before the authored DesktopUI GameManager loads.
+        if (gameManager == null || gameManager != GameManager.Instance)
         {
+            if (!SceneSwitcher.IsMonitorScene(SceneManager.GetActiveScene().name))
+            {
+                return;
+            }
+
             gameManager = GameManager.EnsureInstance();
+
+            // A new session manager needs its initial day/step URL evaluated.
+            initialized = false;
         }
 
         EvaluateGameState();

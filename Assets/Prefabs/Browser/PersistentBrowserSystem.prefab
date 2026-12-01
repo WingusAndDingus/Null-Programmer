@@ -1050,7 +1050,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: VoltstroStudios.UnityWebBrowser::VoltstroStudios.UnityWebBrowser.WebBrowserUIBasic
   browserClient:
     engine: {fileID: 11400000, guid: 649ce3cfdf00ca615abcf2bb62227f5c, type: 2}
-    initialUrl: about:blank
+    initialUrl: https://www.sfml-dev.org/
     resolution:
       Width: 450
       Height: 800
@@ -1078,7 +1078,7 @@ MonoBehaviour:
     noSandbox: 0
     ignoreSslErrorsDomains: []
     communicationLayer: {fileID: 11400000, guid: 05fef73d64ae908d1b4ec02a676d1ccc, type: 2}
-    engineStartupTimeout: 4000
+    engineStartupTimeout: 60000
     logSeverity: 1
     ignoreLogProcessJsonErrors: 1
   inputHandler: {fileID: 11400000, guid: 565be9a8022a65c7288f47df26d5fe7f, type: 2}
