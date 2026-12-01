@@ -564,12 +564,12 @@ MonoBehaviour:
     stepID: D3_OrientationRetry
     speakerName: The Detective
     personality: 6
-    lineText: 'Follow the highlighted cells down the board. Their column stays the same. Changing columns would move the ship sideways.'
+    lineText: 'A vertical ship changes rows and stays in the same column. Next, try starting a vertical ship near the bottom edge.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
     choices: []
-    nextStepID: D3_OrientationCheck
+    nextStepID: D3_Test1
     alternateNextStepID: 
     awardSkillKey: 
     narrativeEventKey: 
@@ -668,12 +668,12 @@ MonoBehaviour:
     stepID: D3_BoundsRetry
     speakerName: The Detective
     personality: 6
-    lineText: 'Count the labels from zero through seven. That''s eight columns already. A segment in column eight is one tile past the edge.'
+    lineText: 'Columns run from zero through seven, so column eight is out of bounds. Next, start to the left of the blue ship and try placing one across it.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
     choices: []
-    nextStepID: D3_BoundsCheck
+    nextStepID: D3_Test2
     alternateNextStepID: 
     awardSkillKey: 
     narrativeEventKey: 
@@ -810,12 +810,12 @@ MonoBehaviour:
     stepID: D3_OverlapRetry
     speakerName: The Detective
     personality: 6
-    lineText: 'Stopping at the collision leaves every earlier write in place. Check every target cell first so the Board has nothing to undo if one fails.'
+    lineText: 'Stopping at a collision leaves earlier writes in place. Check all target cells before writing. Next, check whether the drawing matches the occupied tiles.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
     choices: []
-    nextStepID: D3_OverlapCheck
+    nextStepID: D3_Test3
     alternateNextStepID: 
     awardSkillKey: 
     narrativeEventKey: 
@@ -914,12 +914,12 @@ MonoBehaviour:
     stepID: D3_RenderRetry
     speakerName: The Detective
     personality: 6
-    lineText: 'The highlighted tiles already agree with the placement. Swapping row and column in the Board would break that. Check how the sprite converts the column to x and the row to y.'
+    lineText: 'The occupied tiles are already correct. Fix the drawing so the column maps to x and the row maps to y. Now run the full test suite before we call Steve.'
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
     choices: []
-    nextStepID: D3_RenderCheck
+    nextStepID: D3_Final
     alternateNextStepID: 
     awardSkillKey: 
     narrativeEventKey: 
