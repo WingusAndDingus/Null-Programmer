@@ -463,6 +463,8 @@ public class DialogueManager : MonoBehaviour
 
                 bubble.Setup(options[i], optionIndex, personalityColor, (selectedIndex) =>
                 {
+                    lastAdvanceFrame = Time.frameCount;
+
                     NullProgrammer.Audio.GameAudio.Play(NullProgrammer.Audio.SfxCue.Choice);
                     choiceTask.TrySetResult(selectedIndex);
                 });
