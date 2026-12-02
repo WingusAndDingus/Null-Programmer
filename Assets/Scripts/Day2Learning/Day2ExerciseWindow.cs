@@ -231,21 +231,31 @@ namespace NullProgrammer.Day2
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1440, 900);
             scaler.matchWidthOrHeight = .5f;
-            RectTransform shade = Panel("Backdrop", canvasObject.transform, new Color(0, 0, 0, .90f), 0, 0, 1, 1);
-            RectTransform window = Panel("Exercise Window", shade, Background, .025f, .025f, .975f, .975f);
-            title = Label("Title", window, 27, .025f, .94f, .975f, .99f);
+            // Day2MonitorReadabilityV3: fill the central monitor instead of nesting the app
+            // inside a semi-transparent black letterbox. Day 3 is unchanged.
+            RectTransform designArea = MonitorExerciseViewport.Install(canvasObject, new Vector2(1440f, 900f), 0f);
+            RectTransform window = Panel("Exercise Window", designArea, Background, 0f, 0f, 1f, 1f);
+            title = Label("Title", window, 27, .025f, .937f, .975f, .99f);
+            title.fontStyle = FontStyle.Bold;
             title.color = Teal;
-            progressText = Label("Progress", window, 17, .025f, .897f, .975f, .934f);
+            progressText = Label("Progress", window, 17, .025f, .885f, .975f, .93f);
 
-            RectTransform sourcePanel = Panel("Source", window, PanelColor, .025f, .535f, .625f, .885f);
+            // Day2ChoiceLayoutV4: reclaim unused source-panel height for longer answers.
+            // The code label has best-fit enabled for submissions that append code.
+            RectTransform sourcePanel = Panel("Source", window, PanelColor, .025f, .615f, .625f, .885f);
             code = Label("Code", sourcePanel, 17, .025f, .025f, .975f, .975f);
             code.supportRichText = false;
-            objective = Label("Objective", window, 18, .025f, .455f, .625f, .525f);
+            // Fit extra-long snippets without forcing every exercise to use tiny type.
+            code.resizeTextForBestFit = true;
+            code.resizeTextMinSize = 16;
+            code.resizeTextMaxSize = 27;
+            // Allow objective instructions two full lines, just above the answer stack.
+            objective = Label("Objective", window, 18, .025f, .528f, .625f, .605f);
 
             RectTransform previewPanel = Panel("Grid Preview", window, PanelColor, .65f, .535f, .975f, .885f);
             Text legend = Label("Legend", previewPanel, 14, .03f, .88f, .97f, .98f);
             legend.resizeTextForBestFit = true;
-            legend.resizeTextMinSize = 11; legend.resizeTextMaxSize = 14;
+            legend.resizeTextMinSize = 17; legend.resizeTextMaxSize = 22;
             legend.text = "TEAL: expected   GREEN: match   ORANGE: mismatch";
             preview = Panel("Cells", previewPanel, Background, .18f, .22f, .82f, .86f);
             preview.SetParent(Panel("Preview Bounds", previewPanel, PanelColor, .08f, .23f, .92f, .86f), false);
@@ -256,40 +266,46 @@ namespace NullProgrammer.Day2
 
             RectTransform outputPanel = Panel("Test Output", window, PanelColor, .65f, .265f, .975f, .525f);
             output = Label("Output", outputPanel, 15, .035f, .03f, .965f, .97f);
-            feedback = Label("Feedback", window, 15, .65f, .145f, .975f, .255f);
+            feedback = Label("Feedback", window, 15, .65f, .12f, .975f, .258f);
             feedback.resizeTextForBestFit = true;
-            feedback.resizeTextMinSize = 12; feedback.resizeTextMaxSize = 15;
-            hintText = Label("Personality Advice", window, 17, .025f, .14f, .625f, .245f);
+            feedback.resizeTextMinSize = 18; feedback.resizeTextMaxSize = 24;
+            // Sit immediately above the bottom action buttons (which start at .105).
+            // Keep room for multi-line personality advice; long hints can auto-fit.
+            hintText = Label("Personality Advice", window, 17, .025f, .106f, .625f, .198f);
             hintText.resizeTextForBestFit = true;
-            hintText.resizeTextMinSize = 13; hintText.resizeTextMaxSize = 17;
+            hintText.resizeTextMinSize = 16; hintText.resizeTextMaxSize = 26;
 
             answerButtons = new Button[3]; answerLabels = new Text[3];
             for (int i = 0; i < 3; i++)
             {
                 int index = i;
-                float bottom = .39f - i * .067f;
-                answerButtons[i] = MakeButton("Answer " + i, window, "", .025f, bottom, .625f, bottom + .060f,
+                // Three taller answer rows, packed closely above the help line.
+                // Space: objective ends .528, answers .522-.206, help .198-.106.
+                float top = .522f - i * .108f;
+                float bottom = top - .100f;
+                answerButtons[i] = MakeButton("Answer " + i, window, "", .025f, bottom, .625f, top,
                     PanelColor, () => Choose(index));
                 answerLabels[i] = answerButtons[i].GetComponentInChildren<Text>();
-                answerLabels[i].fontSize = 15;
+                answerLabels[i].fontSize = 25;
                 answerLabels[i].alignment = TextAnchor.MiddleLeft;
                 answerLabels[i].supportRichText = false;
                 answerLabels[i].resizeTextForBestFit = true;
-                answerLabels[i].resizeTextMinSize = 12; answerLabels[i].resizeTextMaxSize = 15;
+                // Only exceptionally long answers shrink; normal answers stay at 25.
+                answerLabels[i].resizeTextMinSize = 16; answerLabels[i].resizeTextMaxSize = 25;
             }
             hintButtons = new Button[3];
             for (int i = 0; i < 3; i++)
             {
                 int role = i;
                 float left = .025f + i * .205f;
-                hintButtons[i] = MakeButton("Personality " + i, window, "", left, .035f, left + .19f, .115f,
+                hintButtons[i] = MakeButton("Personality " + i, window, "", left, .014f, left + .19f, .105f,
                     i == 0 ? new Color(.04f, .35f, .40f) : i == 1 ? new Color(.46f, .23f, .08f) : new Color(.29f, .15f, .43f),
                     () => Hint(role));
                 hintButtons[i].GetComponentInChildren<Text>().color = Color.white;
             }
-            runButton = MakeButton("Run", window, "Run Tests", .65f, .035f, .795f, .115f,
+            runButton = MakeButton("Run", window, "Run Tests", .65f, .014f, .795f, .105f,
                 new Color(.08f, .37f, .41f), RunTest);
-            submitButton = MakeButton("Submit", window, "Submit", .815f, .035f, .975f, .115f,
+            submitButton = MakeButton("Submit", window, "Submit", .815f, .014f, .975f, .105f,
                 new Color(.10f, .34f, .23f), Submit);
             canvasObject.SetActive(false);
         }
@@ -309,7 +325,11 @@ namespace NullProgrammer.Day2
             var go = new GameObject(name, typeof(RectTransform), typeof(Text));
             go.transform.SetParent(parent, false);
             Text text = go.GetComponent<Text>();
-            text.font = font; text.fontSize = size; text.color = new Color(.89f, .94f, .98f);
+            // Increase actual font sizes; do not scale up UI geometry or distort it.
+            // Keep the title/progress slightly smaller to fit one line.
+            float multiplier = name == "Title" ? 1.4f : name == "Progress" ? 1.35f : 1.55f;
+            text.font = font; text.fontSize = Mathf.RoundToInt(size * multiplier);
+            text.color = new Color(.89f, .94f, .98f);
             text.alignment = TextAnchor.UpperLeft;
             text.supportRichText = false; text.raycastTarget = false;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;

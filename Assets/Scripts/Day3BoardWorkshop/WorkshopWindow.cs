@@ -21,7 +21,10 @@ namespace NullProgrammer.Day3Workshop
         private bool finalSuiteShown, displayedGraphics;
         private GameObject root, choiceOverlay, ownedEvents;
         private RectTransform frame, titleBar, toolbar, inspector, viewport, board;
+        private RectTransform designArea;
         private RectTransform baseLayer, previewLayer, choicePanel, codeContent, codeHighlight;
+        private RectTransform guidePanel;
+        private TMP_Text guideTitle, guideCopy;
         private TMP_Text heading, objective, stageLabel, status, detail, badgeLabel, code, lineNumbers;
         private TMP_Text orientationLabel, lengthLabel, dataLabel, coordinates, codeScrollHint;
         private Image badge, statusIcon, dataToggle, submitIcon;
@@ -78,6 +81,10 @@ namespace NullProgrammer.Day3Workshop
             heading.text = "BATTLESHIP / BOARD WORKSHOP";
             stageLabel.text = "Wednesday / " + WorkshopLesson.Titles[index];
             objective.text = WorkshopLesson.Objectives[index];
+            if (guideCopy != null)
+                guideCopy.text = index == 4
+                    ? "FINAL CHECK\n\nRun the complete regression suite. Check the board for errors before submitting.\n\nIf anything fails, return to the earlier patches and review what changed."
+                    : "01  PLACE A SHIP\n\nClick a starting cell on the board. Use the controls to change its length and direction.\n\n02  RUN TEST\n\nObserve which cells are occupied or rejected.\n\n03  INSPECT & FIX\n\nIf a test fails, open Inspect Code and choose a replacement.\n\n04  SUBMIT\n\nSubmit when all checks pass.";
             inspector.gameObject.SetActive(false);
             choiceOverlay.SetActive(false);
             root.SetActive(true);
@@ -434,6 +441,18 @@ namespace NullProgrammer.Day3Workshop
         private void ApplyLayout()
         {
             if (frame == null) return;
+            // On wide central monitors, use a real two-column layout, not
+            // a letterboxed 1600x1000 panel scaled into the center.
+            if (frame.rect.width > frame.rect.height * 1.82f)
+            {
+                ApplyWideLayout();
+                return;
+            }
+            if (guidePanel != null) guidePanel.gameObject.SetActive(false);
+            // Restore the compact inspector dimensions after a resize.
+            var compactScroll = inspector.Find("Code viewport") as RectTransform;
+            if (compactScroll != null) Dock(compactScroll, 70, 46, 12, 116);
+            Box(lineNumbers.rectTransform, 12, 48, 44, 112);
             lastSize = frame.rect.size;
             float width = frame.rect.width, height = frame.rect.height;
             Dock(titleBar, 0, 0, 0, 52);
@@ -458,6 +477,61 @@ namespace NullProgrammer.Day3Workshop
             choicePanel.sizeDelta = new Vector2(panelWidth, 424);
         }
 
+
+        // ResponsiveWideMonitorLayoutV2
+        // A genuine widescreen layout: grid on the left, instructions and code
+        // inspector on the right. The footer and top bar span the whole monitor.
+        // All coordinates are in the reference-sized design canvas, so text and
+        // square board tiles retain their original proportions and hit targets.
+        private void ApplyWideLayout()
+        {
+            lastSize = frame.rect.size;
+            float width = frame.rect.width, height = frame.rect.height;
+            float leftWidth = Mathf.Min(width * .59f, height * 1.33f);
+            float sideLeft = leftWidth + 36f;
+            float sideWidth = Mathf.Max(490f, width - sideLeft - 18f);
+            float panelHeight = Mathf.Max(180f, height - 245f - 135f);
+
+            Dock(titleBar, 0, 0, 0, 52);
+            Box(heading.rectTransform, 24, 7, Mathf.Max(180, width - 510), 38);
+            Box(stageLabel.rectTransform, Mathf.Max(220, width - 440), 8, 365, 36);
+
+            // Board: larger usable height; no sidebar controls overlap the grid.
+            Box(viewport, 18, 72, leftWidth, Mathf.Max(220, height - 72 - 128));
+            float fitHeight = Mathf.Max(100, viewport.rect.height - 10);
+            float fitWidth = Mathf.Min(Mathf.Max(200, viewport.rect.width - 16), fitHeight * 1.25f);
+            board.anchorMin = board.anchorMax = board.pivot = new Vector2(.5f, .5f);
+            board.anchoredPosition = Vector2.zero;
+            board.sizeDelta = new Vector2(fitWidth, fitWidth / 1.25f);
+
+            // Sidebar: task, ship controls, and either guidance or code inspector.
+            Box(objective.rectTransform, sideLeft, 74, sideWidth, 90);
+            Box(toolbar, sideLeft, 175, sideWidth, 56);
+            Box(inspect.GetComponent<RectTransform>(), sideWidth - 222f, 0, 220, 44);
+            Box(inspector, sideLeft, 245, sideWidth, panelHeight);
+            if (guidePanel != null)
+            {
+                guidePanel.gameObject.SetActive(!inspectorOpen);
+                Box(guidePanel, sideLeft, 245, sideWidth, panelHeight);
+                Dock(guideTitle.rectTransform, 22, 22, 22, 38);
+                Dock(guideCopy.rectTransform, 24, 77, 24, Mathf.Max(70, panelHeight - 92));
+            }
+
+            Box(editPatch.GetComponent<RectTransform>(), 184, 4, 175, 34);
+            var back = inspector.Find("Back to board") as RectTransform;
+            if (back != null) Box(back, Mathf.Max(368, sideWidth - 194f), 4, 180, 34);
+            float codeHeight = Mathf.Max(116, panelHeight - 72);
+            Box(lineNumbers.rectTransform, 12, 48, 44, codeHeight);
+            var scroll = inspector.Find("Code viewport") as RectTransform;
+            if (scroll != null) Dock(scroll, 70, 46, 12, codeHeight);
+            AnchorRight(codeScrollHint.rectTransform, 15, panelHeight - 22, 220, 16);
+
+            if (inspectorOpen) RefreshCode();
+            // More horizontal room for patch text. Remains centered inside the
+            // masked monitor viewport, so choices cannot leak onto the desk.
+            choicePanel.sizeDelta = new Vector2(Mathf.Min(width - 56, Mathf.Max(1220, width * .83f)), 424);
+        }
+
         private void Build()
         {
             art = new WorkshopUIAssets();
@@ -467,14 +541,24 @@ namespace NullProgrammer.Day3Workshop
             var canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 2400;
             var scaler = root.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1600, 1000); scaler.matchWidthOrHeight = 1f;
-            var shade = Panel("Desktop shade", root.transform, Background); Stretch(shade);
-            frame = Panel("Board IDE", root.transform, PanelColor, "window-frame"); Stretch(frame, 20);
+            // The entire Day 3 UI, including the patch-choice overlay, fits inside the central monitor.
+            designArea = MonitorExerciseViewport.Install(root, new Vector2(1600f, 1000f));
+            var shade = Panel("Desktop shade", designArea, Background); Stretch(shade);
+            frame = Panel("Board IDE", designArea, PanelColor, "window-frame"); Stretch(frame, 20);
             titleBar = Panel("Title bar", frame, PanelColor, "title-bar");
             heading = Label(titleBar, "", 27); heading.fontStyle = FontStyles.Bold;
             stageLabel = Label(titleBar, "", 19); stageLabel.alignment = TextAlignmentOptions.MidlineRight; stageLabel.color = Muted;
             var close = MakeButton(titleBar, "Close", "", Hide); AnchorRight(close.GetComponent<RectTransform>(), 8, 7, 38, 38);
             AddIcon(close.transform, "close-icon", 22);
             objective = Label(frame, "", 24);
+            // ResponsiveWideMonitorLayoutV2: use the otherwise empty right third
+            // of a widescreen monitor for contextual workshop instructions.
+            guidePanel = Panel("Workshop guide", frame, new Color(.035f, .095f, .14f));
+            guideTitle = Label(guidePanel, "BOARD WORKSHOP / HOW TO PLAY", 22);
+            guideTitle.fontStyle = FontStyles.Bold; guideTitle.color = Cyan;
+            guideCopy = Label(guidePanel, "", 20); guideCopy.color = Ink;
+            guideCopy.alignment = TextAlignmentOptions.TopLeft;
+            guidePanel.gameObject.SetActive(false);
             toolbar = Panel("Placement controls", frame, Background);
             lengthButton = MakeButton(toolbar, "Ship length", "", ChangeLength); Box((RectTransform)lengthButton.transform, 0, 0, 174, 44);
             lengthLabel = lengthButton.GetComponentInChildren<TMP_Text>();
@@ -564,7 +648,7 @@ namespace NullProgrammer.Day3Workshop
         private void BuildPatchMenu()
         {
             choiceOverlay = new GameObject("Patch selection overlay", typeof(RectTransform), typeof(Image), typeof(Button));
-            choiceOverlay.transform.SetParent(root.transform, false); Stretch((RectTransform)choiceOverlay.transform);
+            choiceOverlay.transform.SetParent(designArea, false); Stretch((RectTransform)choiceOverlay.transform);
             choiceOverlay.GetComponent<Image>().color = new Color(.015f,.03f,.05f,.9f);
             var outside = choiceOverlay.GetComponent<Button>(); outside.targetGraphic = choiceOverlay.GetComponent<Image>(); outside.onClick.AddListener(CloseChoices);
             choicePanel = Panel("Patch choices", choiceOverlay.transform, PanelColor, "patch-menu-frame");
