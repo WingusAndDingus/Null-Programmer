@@ -379,12 +379,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeekendStudyDialogue
   startDelay: 3
+  returnToEvaluationDayAfterDialogue: 1
+  evaluationSceneName: DesktopUI
+  evaluationDayNumber: 7
   backgroundImage: {fileID: 0}
   backgroundSpriteRenderer: {fileID: 419985857}
   lines:
   - speakerName: Narrator
     personality: 0
-    text: It's a sunny afternoon at a coffee shop in Silicon Valley. The Protagonist and Steve sit across from each other with their laptops open, enjoying coffee and talking. Their professional relationship has gradually developed into something more personal.
+    text: It's a sunny afternoon at a coffee shop in Silicon Valley. Bjarne and Steve sit across from each other with their laptops open, enjoying coffee and talking. Their professional relationship has gradually developed into something more personal.
     voiceClip: {fileID: 0}
     displayDuration: 13
     backgroundImage: {fileID: 0}
@@ -562,7 +565,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 49bbf9239f63e494e90b8a4ed92de9bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueTestBootstrap
-  dialogueManagerPrefab: {fileID: 2145512345}
+  dialogueManagerPrefab: {fileID: 0}
 --- !u!4 &1718315404
 Transform:
   m_ObjectHideFlags: 0
@@ -675,17 +678,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d0ff81f992c201e4981e781949da4d1c, type: 3}
---- !u!114 &2145512345 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5369607735899138843, guid: d0ff81f992c201e4981e781949da4d1c, type: 3}
-  m_PrefabInstance: {fileID: 2145512344}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6aba4b8b49a27984e8737dce3ffeff40, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DialogueManager
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -353,17 +353,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d0ff81f992c201e4981e781949da4d1c, type: 3}
---- !u!114 &606099393 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5369607735899138843, guid: d0ff81f992c201e4981e781949da4d1c, type: 3}
-  m_PrefabInstance: {fileID: 606099392}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6aba4b8b49a27984e8737dce3ffeff40, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DialogueManager
 --- !u!1 &621650121
 GameObject:
   m_ObjectHideFlags: 0
@@ -394,7 +383,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 49bbf9239f63e494e90b8a4ed92de9bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueTestBootstrap
-  dialogueManagerPrefab: {fileID: 606099393}
+  dialogueManagerPrefab: {fileID: 0}
 --- !u!4 &621650123
 Transform:
   m_ObjectHideFlags: 0
@@ -423,12 +412,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WeekendStudyDialogue
   startDelay: 3
+  returnToEvaluationDayAfterDialogue: 1
+  evaluationSceneName: DesktopUI
+  evaluationDayNumber: 7
   backgroundImage: {fileID: 0}
   backgroundSpriteRenderer: {fileID: 1166657099}
   lines:
   - speakerName: Narrator
     personality: 0
-    text: The Protagonist sits at his desk, studying the SFML documentation. He's trying to figure out how to implement his Battleship game. Three familiar voices offer their unsolicited opinions as he struggles to concentrate.
+    text: Bjarne sits at his desk, studying the SFML documentation. He's trying to figure out how to implement his Battleship game. Three familiar voices offer their unsolicited opinions as he struggles to concentrate.
     voiceClip: {fileID: 0}
     displayDuration: 12
     backgroundImage: {fileID: 0}
