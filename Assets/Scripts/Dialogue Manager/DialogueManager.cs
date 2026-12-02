@@ -75,6 +75,54 @@ public class DialogueManager : MonoBehaviour
     private TMP_Text visibilityLabel;
     private int lastAdvanceFrame = -1;
 
+    private static bool monitorSwitchClickPending;
+    private static int monitorSwitchBlockedFrame = -1;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetMonitorSwitchClickGuard()
+    {
+        monitorSwitchClickPending = false;
+        monitorSwitchBlockedFrame = -1;
+    }
+
+    // Called before a mouse-down switches between the three monitors.
+    public static void GuardMonitorSwitchClick(string targetScene)
+    {
+        string currentScene = SceneManager.GetActiveScene().name;
+        if (!SceneSwitcher.IsMonitorScene(currentScene) ||
+            !SceneSwitcher.IsMonitorScene(targetScene) ||
+            currentScene == targetScene) return;
+
+        monitorSwitchClickPending = true;
+        monitorSwitchBlockedFrame = Time.frameCount;
+    }
+
+    public static bool IsMonitorSwitchClickBlocked()
+    {
+        if (monitorSwitchClickPending)
+        {
+            // Keep the original press and its entire release frame blocked,
+            // regardless of whether Update or a UI button handles input first.
+            Mouse mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.wasReleasedThisFrame)
+            {
+                monitorSwitchClickPending = false;
+                monitorSwitchBlockedFrame = Time.frameCount;
+            }
+            else if (mouse != null && mouse.leftButton.isPressed)
+            {
+                return true;
+            }
+            else if (monitorSwitchBlockedFrame != Time.frameCount)
+            {
+                // Recover if the release was missed (for example, focus loss).
+                monitorSwitchClickPending = false;
+            }
+        }
+
+        return monitorSwitchBlockedFrame == Time.frameCount;
+    }
+
     public bool HasPendingDialogue =>
         activePlayback != null ||
         suspendedPlaybacks.Count > 0 ||
@@ -208,6 +256,12 @@ public class DialogueManager : MonoBehaviour
     }
 
     public void OnDialogueClicked()
+    {
+        if (IsMonitorSwitchClickBlocked()) return;
+        AdvanceDialogue();
+    }
+
+    private void AdvanceDialogue()
     {
         DialoguePlayback playback = activePlayback;
         if (dialogueHidden ||
@@ -620,6 +674,9 @@ public class DialogueManager : MonoBehaviour
 
     private void Update()
     {
+        // Refresh even when only choice bubbles are present, so the next
+        // intentional click is not mistaken for the monitor-switching click.
+        bool monitorSwitchClickBlocked = IsMonitorSwitchClickBlocked();
         if (dialogueHidden || activePlayback == null) return;
         if (dialoguePanel != null && dialoguePanel.activeSelf)
         {
@@ -628,7 +685,7 @@ public class DialogueManager : MonoBehaviour
 
             bool clickedOnPanel = false;
             // Changed from wasPressedThisFrame to wasReleasedThisFrame so clicks register on release
-            if (Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame)
+            if (!monitorSwitchClickBlocked && Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame)
             {
                 RectTransform panelRect = dialoguePanel.GetComponent<RectTransform>();
                 if (panelRect != null)
@@ -645,7 +702,8 @@ public class DialogueManager : MonoBehaviour
 
             if (clickedOnPanel || spacePressed || enterPressed)
             {
-                OnDialogueClicked();
+                // Explicit keyboard advancement does not consume a mouse click.
+                AdvanceDialogue();
             }
         }
     }
