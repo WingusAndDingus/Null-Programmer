@@ -195,7 +195,7 @@ public sealed class DesktopTutorialOverlay : MonoBehaviour
             "Read/navigate the actual SFML documentation website whenever you need.");
         CreateCard(background, new Vector2(0.5f, 0.676f),
             "CENTER MONITOR", "WORK & CODE",
-            "Write C++, use the IDE, and talk with Steve on Zoom.");
+            "Write C++, use the IDE, and talk with Steve on Zoom. You can use the UML app for an overview of how the project is advancing.");
         CreateCard(background, new Vector2(0.82f, 0.676f),
             "RIGHT MONITOR", "MESSAGES",
             "Reply to friends and family to discover who Bjarne was.");
