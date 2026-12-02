@@ -118,7 +118,7 @@ MonoBehaviour:
     stepID: SteveTalks
     speakerName: Steve
     personality: 0
-    lineText: '"Goodmorning Sir. I''ve been thinking we need to refactor our battleship code and include a GameManager class."'
+    lineText: Goodmorning Sir. I've been thinking we need to refactor our battleship code and include a GameManager class.
     voiceClip: {fileID: 0}
     displayDuration: 5
     lineVariants: []
@@ -178,7 +178,7 @@ MonoBehaviour:
     stepID: MultipleChoice
     speakerName: Steve
     personality: 0
-    lineText: '"What do you think?"'
+    lineText: What do you think?
     voiceClip: {fileID: 0}
     displayDuration: 5
     lineVariants: []
@@ -402,7 +402,7 @@ MonoBehaviour:
     stepID: 2
     speakerName: Detective
     personality: 6
-    lineText: '"Steve wants us to look at the UML app, click the third icon on your taskbar to open it"'
+    lineText: Steve wants us to look at the UML app, click the third icon on your taskbar to open it
     voiceClip: {fileID: 0}
     displayDuration: 5
     lineVariants: []
@@ -462,7 +462,7 @@ MonoBehaviour:
     stepID: 3
     speakerName: Steve
     personality: 0
-    lineText: '"Are you seeing the UML? Click on the GameManager class at the top to read more about it."'
+    lineText: Are you seeing the UML? Click on the GameManager class at the top to read more about it.
     voiceClip: {fileID: 0}
     displayDuration: 5
     lineVariants: []
@@ -522,7 +522,7 @@ MonoBehaviour:
     stepID: 4
     speakerName: Steve
     personality: 0
-    lineText: '"The problem is I''m not sure how to implement this...'
+    lineText: The problem is I'm not sure how to implement this...
     voiceClip: {fileID: 0}
     displayDuration: 5
     lineVariants: []
@@ -612,7 +612,7 @@ MonoBehaviour:
     stepID: 5
     speakerName: Steve
     personality: 0
-    lineText: '"You see I er attempted to implement it but it turned into a bit of a mess... I installed an app on your desktop which should allow you to refactor it, would you mind giving it a shot for me?"'
+    lineText: You see I er attempted to implement it but it turned into a bit of a mess... I installed an app on your desktop which should allow you to refactor it, would you mind giving it a shot for me?
     voiceClip: {fileID: 0}
     displayDuration: 7
     lineVariants: []
@@ -702,7 +702,7 @@ MonoBehaviour:
     stepID: 6
     speakerName: Grand Architect
     personality: 2
-    lineText: '"This seems like a challenge for me. Let''s checkout this app Steve sent us."'
+    lineText: This seems like a challenge for me. Let's checkout this app Steve sent us.
     voiceClip: {fileID: 0}
     displayDuration: 5
     lineVariants: []
@@ -762,7 +762,7 @@ MonoBehaviour:
     stepID: 7
     speakerName: Pragmatist
     personality: 3
-    lineText: '"Well it couldn''t hurt to give it a try I guess"'
+    lineText: Well it couldn't hurt to give it a try I guess
     voiceClip: {fileID: 0}
     displayDuration: 3
     lineVariants: []
@@ -822,7 +822,7 @@ MonoBehaviour:
     stepID: 8
     speakerName: 
     personality: 6
-    lineText: '"Ok let''s open up the app. Click on the new icon on the taskbar. The 4th one"'
+    lineText: Ok let's open up the app. Click on the new icon on the taskbar. The 4th one
     voiceClip: {fileID: 0}
     displayDuration: 5
     lineVariants: []
@@ -912,7 +912,7 @@ MonoBehaviour:
     stepID: Refacto_Success
     speakerName: Steve
     personality: 0
-    lineText: '"Incredible work! I can''t believe you were able to refactor it so quickly! I have a lot to learn still"'
+    lineText: Incredible work! I can't believe you were able to refactor it so quickly! I have a lot to learn still
     voiceClip: {fileID: 0}
     displayDuration: 5
     lineVariants: []
@@ -972,7 +972,7 @@ MonoBehaviour:
     stepID: Refacto_Failure
     speakerName: Steve
     personality: 0
-    lineText: '"I thought you could do it, I guess I''ll have to fix it myself."'
+    lineText: I thought you could do it, I guess I'll have to fix it myself.
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
@@ -1032,7 +1032,7 @@ MonoBehaviour:
     stepID: day_end_text
     speakerName: 
     personality: 0
-    lineText: '"Well good work today, I''ll see you tomorrow!"'
+    lineText: Well good work today, I'll see you tomorrow!
     voiceClip: {fileID: 0}
     displayDuration: 4
     lineVariants: []
