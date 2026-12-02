@@ -179,6 +179,12 @@ public class Day5TraceTurnMiniGame : MonoBehaviour
         {
             ApplyCodeQualityForCorrectSubmission();
             completing = true;
+
+            // Award a skill point only when the first submitted order is correct.
+            if (wrongAttempts == 0)
+            {
+                PersonalitySkills.TryAwardMilestone("D5_TraceTurnCompleted");
+            }
             if (feedbackText != null)
             {
                 feedbackText.text = "Correct. The terminal-state check happens before control can pass to the AI.";
