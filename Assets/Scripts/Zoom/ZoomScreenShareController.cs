@@ -73,6 +73,16 @@ public class ZoomScreenShareController : MonoBehaviour
 
     public bool IsReady => initialized && !restoring;
 
+    // Evaluated from the live session, not a separate saved flag, so skipping,
+    // video completion and scene changes cannot leave the UML window locked.
+    // shareStarting locks the UML window during the incoming-share popup as well.
+    public static bool IsDay1SfmlTutorialActive =>
+        Instance != null &&
+        GameManager.Instance != null &&
+        GameManager.Instance.CurrentDay == 1 &&
+        Instance.useVideoForCurrentShare &&
+        (Instance.shareStarting || Instance.isScreenSharingActive);
+
     [Header("Steve Expressions")]
     [SerializeField] private SpriteRenderer zoomAvatarImage; // The SpriteRenderer displaying Steve's Zoom camera image
     [SerializeField] private List<SteveSpriteMapping> expressionMappings = new List<SteveSpriteMapping>();
@@ -159,13 +169,18 @@ public class ZoomScreenShareController : MonoBehaviour
         if (state.hasExpression) SetSteveExpression(state.expression);
         if (state.shareStarting && !state.shareActive)
         {
+            shareStarting = true;
             useVideoForCurrentShare = state.usesVideo;
+            if (IsDay1SfmlTutorialActive)
+                UMLAppManager.CloseOpenWindowsForTutorial();
             StartCoroutine(ScreenShareRoutine());
         }
         else if (state.shareActive)
         {
             isScreenSharingActive = true;
             useVideoForCurrentShare = state.usesVideo;
+            if (IsDay1SfmlTutorialActive)
+                UMLAppManager.CloseOpenWindowsForTutorial();
             currentCueIndex = state.nextVideoCueIndex;
 
             // Restore the Skip button only for video-based screen shares.
@@ -346,6 +361,10 @@ public class ZoomScreenShareController : MonoBehaviour
         int currentDay = GameManager.EnsureInstance().CurrentDay;
 
         useVideoForCurrentShare = currentDay != 5;
+
+        // Close an already-open UML window before the SFML video/popup appears.
+        if (IsDay1SfmlTutorialActive)
+            UMLAppManager.CloseOpenWindowsForTutorial();
 
         // Stop the old video before activating the shared-screen mesh.
         // This prevents Play On Awake / OnEnable behavior from restarting

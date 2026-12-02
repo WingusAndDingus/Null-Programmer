@@ -3,6 +3,33 @@ using TMPro;
 
 public class UMLAppManager : MonoBehaviour
 {
+    /// <summary>
+    /// Closes the central-monitor UML window when Day 1 SFML screen sharing starts.
+    /// Searches inactive objects too, since UML windows normally start closed.
+    /// Uses PersistentWindow.CloseWindow() to keep GameManager window state in sync.
+    /// </summary>
+    public static void CloseOpenWindowsForTutorial()
+    {
+        if (!ZoomScreenShareController.IsDay1SfmlTutorialActive)
+            return;
+
+        UMLAppManager[] apps = FindObjectsByType<UMLAppManager>(
+            FindObjectsInactive.Include, FindObjectsSortMode.None);
+
+        foreach (UMLAppManager app in apps)
+        {
+            if (app == null || !app.gameObject.activeInHierarchy ||
+                app.gameObject.scene.name != SceneSwitcher.CenterMonitorScene)
+                continue;
+
+            PersistentWindow window = app.GetComponent<PersistentWindow>();
+            if (window != null)
+                window.CloseWindow();
+            else
+                app.gameObject.SetActive(false);
+        }
+    }
+
     [Header("Configuration")]
     public Transform umlCanvas;
 
@@ -20,6 +47,12 @@ public class UMLAppManager : MonoBehaviour
 
     public void OnAppOpened()
     {
+        // The desktop-icon event also calls OnAppOpened; do not reveal UML content
+        // after PersistentWindow has rejected the open request.
+        if (gameObject.scene.name == SceneSwitcher.CenterMonitorScene &&
+            ZoomScreenShareController.IsDay1SfmlTutorialActive)
+            return;
+
         
         if (allNodes == null || allNodes.Length == 0)
         {

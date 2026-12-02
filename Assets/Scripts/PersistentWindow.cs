@@ -61,6 +61,18 @@ public class PersistentWindow : MonoBehaviour
     {
         CacheWindowDetails();
 
+        // Day 1: the UML icon may be clicked while Steve's SFML tutorial
+        // is playing. Block only the UML window on the center monitor.
+        // The window is available again as soon as the share ends or is skipped.
+        if (windowRoot != null &&
+            windowRoot.scene.name == SceneSwitcher.CenterMonitorScene &&
+            windowRoot.GetComponent<UMLAppManager>() != null &&
+            ZoomScreenShareController.IsDay1SfmlTutorialActive)
+        {
+            Debug.Log("[UML] Unavailable during Steve's Day 1 SFML tutorial.", this);
+            return;
+        }
+
         // Route before touching the legacy window. Unity considers a destroyed
         // GameObject null, even though a managed reference may still remain.
         if (routesToDay3Workshop &&

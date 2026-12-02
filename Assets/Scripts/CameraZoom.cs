@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class CameraZoom : MonoBehaviour
 {
@@ -11,6 +12,24 @@ public class CameraZoom : MonoBehaviour
     [Header("Camera Positions")]
     [SerializeField] private Vector2 zoomedOutPosition;
     [SerializeField] private Vector2 zoomedInPosition;
+
+    // DesktopUI stays loaded while viewing a side monitor, so Start() does not
+    // run again when the player returns. Refresh the camera on every switch.
+    private void OnEnable()
+    {
+        SceneManager.activeSceneChanged += HandleActiveMonitorChanged;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.activeSceneChanged -= HandleActiveMonitorChanged;
+    }
+
+    private void HandleActiveMonitorChanged(Scene oldScene, Scene newScene)
+    {
+        if (gameObject.scene == newScene && SceneSwitcher.IsMonitorScene(newScene.name))
+            ApplyCurrentView();
+    }
 
     private void Start()
     {
@@ -29,26 +48,47 @@ public class CameraZoom : MonoBehaviour
 
     public void ZoomIn()
     {
-        if (GameManager.Instance.IsZoomedIn)
-        {
-            return;
-        }
+        GameManager game = GameManager.Instance;
+        if (game == null) return;
 
-        GameManager.Instance.SetZoomedIn(true);
-        ApplyCurrentView();
+        if (!game.IsZoomedIn)
+            game.SetZoomedIn(true);
+
+        // Even if the shared flag already says "in", repair a stale camera.
+        SyncAllLoadedMonitorCameras();
     }
 
     public void ZoomOut()
     {
         GameManager game = GameManager.Instance;
-        if (game == null || game.CurrentDay == 7 || !game.IsZoomedIn) return;
+        if (game == null || game.CurrentDay == 7) return;
 
-        game.SetZoomedIn(false);
-        ApplyCurrentView();
+        if (game.IsZoomedIn)
+            game.SetZoomedIn(false);
+
+        SyncAllLoadedMonitorCameras();
+    }
+
+    // GameManager stores one shared zoom state, but each monitor has its own
+    // camera. Include the suppressed DesktopUI scene so its camera is ready
+    // before the player returns from the left or right monitor.
+    private static void SyncAllLoadedMonitorCameras()
+    {
+        CameraZoom[] controllers = UnityEngine.Object.FindObjectsByType<CameraZoom>(
+            FindObjectsInactive.Include, FindObjectsSortMode.None);
+
+        foreach (CameraZoom controller in controllers)
+        {
+            if (controller == null) continue;
+            Scene scene = controller.gameObject.scene;
+            if (scene.IsValid() && scene.isLoaded && SceneSwitcher.IsMonitorScene(scene.name))
+                controller.ApplyCurrentView();
+        }
     }
 
     private void ApplyCurrentView()
     {
+        if (mainCamera == null || GameManager.Instance == null) return;
         Vector3 currentPosition = mainCamera.transform.position;
 
         if (GameManager.Instance.IsZoomedIn)
