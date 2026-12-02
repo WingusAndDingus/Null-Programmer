@@ -304,7 +304,7 @@ public sealed class IntegratedMailInbox : MonoBehaviour
             day3IdeIcon.gameObject.activeInHierarchy &&
             notificationCanvas != null && notificationCanvas.isActiveAndEnabled &&
             SceneManager.GetActiveScene() == gameObject.scene &&
-            WorkshopSession.IsFirstExerciseWaitingForIDE;
+            WorkshopSession.IsExerciseWaitingForIDE;
 
         if (showBadge && TryPositionDay3Badge(out Vector2 position))
         {
