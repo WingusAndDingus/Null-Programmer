@@ -238,7 +238,7 @@ public class DialogueBubble : MonoBehaviour
 
     private void OnClicked()
     {
-        if (!isInitialized || selected) return;
+        if (!isInitialized || selected || DialogueManager.IsMonitorSwitchClickBlocked()) return;
         selected = true;
         button.interactable = false;
         onSelectCallback?.Invoke(optionIndex);

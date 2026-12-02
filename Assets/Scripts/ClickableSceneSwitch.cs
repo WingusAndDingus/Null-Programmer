@@ -12,6 +12,7 @@ public class ClickableSceneSwitch : MonoBehaviour
 
         if (DialogueManager.BlocksMonitorClick() || RefactoFightApp.IsFightActive
             || GameEndManager.IsEndScreenActive || GameEndEvaluator.IsPresentationActive) return;
+        DialogueManager.GuardMonitorSwitchClick(sceneName);
         sceneSwitcher.LoadScene(sceneName);
     }
 }
