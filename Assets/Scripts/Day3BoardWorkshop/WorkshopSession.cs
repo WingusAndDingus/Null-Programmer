@@ -17,14 +17,14 @@ namespace NullProgrammer.Day3Workshop
         private WorkshopWindow view;
         private bool hasOpenedExercise;
 
-        internal static bool IsFirstExerciseWaitingForIDE
+        internal static bool IsExerciseWaitingForIDE
         {
             get
             {
                 var manager = GameManager.Instance;
                 return manager != null && manager.CurrentDay == 3 &&
                     manager.TryGetComponent<WorkshopSession>(out var session) &&
-                    session.pendingExercise == 0 && session.pending != null &&
+                    session.pendingExercise >= 0 && session.pending != null &&
                     !session.pending.Task.IsCompleted && !session.hasOpenedExercise;
             }
         }
