@@ -1551,8 +1551,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dce9ddcfe5a847c7800496cdd7c97852, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonitorMessagingApp
-  conversations:
-  - {fileID: 11400000, guid: d48679309a491ca449d0e28cd30e7c89, type: 2}
+  conversations: []
   contacts: {fileID: 1650417448}
   history: {fileID: 1518844621}
   replies: {fileID: 275776060}

@@ -329,7 +329,10 @@ public sealed class MonitorMessagingApp : MonoBehaviour
 
         foreach (var conversation in NarrativeMessageDelivery.GetConversations(conversations))
             session.Unlock(conversation, day);
-        if (selected == null)
+        // NP_CONTACT_ROSTER_ASHLEY_MARK_MOM: an old Friend/Family selection must
+        // never remain the visible conversation after changing days or scenes.
+        if (selected == null || !NarrativeMessageDelivery.IsVisibleContact(selected.id) ||
+            session.GetThread(selected.id) == null)
             selected = (NarrativeMessageDelivery.GetConversations(conversations)).FirstOrDefault(c =>
                 c != null && c.id == session.SelectedId && session.GetThread(c.id) != null)
                 ?? (NarrativeMessageDelivery.GetConversations(conversations)).FirstOrDefault(c =>
@@ -453,8 +456,17 @@ public sealed class MonitorMessagingApp : MonoBehaviour
                     {
                         externalReplyBar.Show(selected.replies, Reply);
                     }
-                    else if (externalReplyBar != null && jsonDialogueController != null &&
-                        jsonDialogueController.IsConversationFinished(selected.id))
+                    // NP_DAY1_ASHLEY_ONE_TIME_REPLIES: even though Ashley's
+                    // first-day choices are a lightweight session interaction
+                    // rather than a JSON dialogue, show the same ending label.
+                    else if (externalReplyBar != null &&
+                        ((jsonDialogueController != null &&
+                          jsonDialogueController.IsConversationFinished(selected.id)) ||
+                         (day == 1 &&
+                          string.Equals(selected.id, "narrative_contact_ashley",
+                                        System.StringComparison.OrdinalIgnoreCase) &&
+                          thread.replied &&
+                          thread.messages.Exists(entry => entry != null && entry.fromPlayer))))
                     {
                         externalReplyBar.ShowEnded("Conversation ended for today.");
                     }

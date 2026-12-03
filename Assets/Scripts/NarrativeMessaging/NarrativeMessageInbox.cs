@@ -24,6 +24,61 @@ public sealed class NarrativeMessageInbox : MonoBehaviour
         session.Changed += TrackReplies;
     }
 
+    // NP_CONTACT_ROSTER_ASHLEY_MARK_MOM: create the three permanent contact threads.
+    // A placeholder is system-only and is never treated as an incoming chat or a reply.
+    // Real JSON conversations reuse the same thread on later days.
+    public void EnsureCoreContact(string contactKey, string contactName, Sprite portrait, int day)
+    {
+        if (string.IsNullOrWhiteSpace(contactKey) || string.IsNullOrWhiteSpace(contactName))
+            return;
+
+        string contactId = "narrative_contact_" + contactKey.Trim().ToLowerInvariant();
+        if (!contacts.TryGetValue(contactId, out MessageConversation conversation))
+        {
+            conversation = ScriptableObject.CreateInstance<MessageConversation>();
+            conversation.name = contactName + " (Narrative)";
+            conversation.hideFlags = HideFlags.DontSave;
+            conversation.id = contactId;
+            conversation.contactName = contactName;
+            conversation.avatar = portrait;
+            conversation.availableFromDay = 1;
+            conversation.replies = new MessageConversation.Reply[0];
+            contacts.Add(contactId, conversation);
+        }
+        else if (conversation.avatar == null && portrait != null)
+        {
+            conversation.avatar = portrait;
+        }
+
+        if (session == null) session = MessagingSession.Get();
+        // Existing threads survive monitor changes. Never recreate the three
+        // Day 1 choices after the player has already sent their one response.
+        if (session.GetThread(contactId) != null) return;
+
+        // NP_DAY1_ASHLEY_ONE_TIME_REPLIES: Ashley is visible on Day 1, but has
+        // not written to Bjarne yet. The player may send ONE unanswered message.
+        // These are normal MessagingSession replies: they appear in history,
+        // have no stats/effects, and are marked completed after selection.
+        bool isDayOneAshley = day == 1 &&
+            string.Equals(contactId, "narrative_contact_ashley",
+                          System.StringComparison.OrdinalIgnoreCase);
+        if (isDayOneAshley)
+        {
+            conversation.replies = new MessageConversation.Reply[]
+            {
+                new MessageConversation.Reply { text = "Hello?" },
+                new MessageConversation.Reply { text = "Uhh who is this?" },
+                new MessageConversation.Reply { text = "Are you there?" }
+            };
+        }
+
+        conversation.openingMessage = "(unable to load older messages)";
+        session.Unlock(conversation, day, isSystem: true);
+        // Mark/Mom remain empty until their JSON conversations begin; Ashley
+        // allows a single Day 1 reply with no automated response.
+        session.SetAwaitingReply(contactId, isDayOneAshley);
+    }
+
     public bool HasReplied(string messageId) => replied.Contains(messageId);
 
     public void Deliver(NarrativeMessageData message, int day)

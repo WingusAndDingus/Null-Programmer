@@ -9873,7 +9873,7 @@ MonoBehaviour:
   moderateCodeQualityThreshold: 40
   highSuspicionEndingThreshold: 70
   clueDiscoveryClip: {fileID: 8300000, guid: 9edfcdbd5952da8468715945108d6a75, type: 3}
-  clueDiscoveryVolume: 0.85
+  clueDiscoveryVolume: 1
 --- !u!4 &1946025654
 Transform:
   m_ObjectHideFlags: 0

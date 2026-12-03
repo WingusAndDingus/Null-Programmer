@@ -90,6 +90,10 @@ public sealed class JsonMessageDialogueController : MonoBehaviour
     /// <summary>Called by MonitorMessagingApp when the current in-game day is known/changes.</summary>
     public void TryStartForDay(int currentDay)
     {
+        // NP_CONTACT_ROSTER_ASHLEY_MARK_MOM: Ashley is visible starting Day 1,
+        // even when she has not yet sent a message; Mark and Mom use the same
+        // permanent threads. No message SFX or story stats are applied here.
+        EnsureCoreContactRoster(currentDay);
         if (lastRequestedDay == currentDay)
             return;
 
@@ -129,6 +133,15 @@ public sealed class JsonMessageDialogueController : MonoBehaviour
 
         Debug.Log("[JsonMessageDialogueController] Scheduled " + todaysFiles.Count +
                   " conversation(s) for Day " + currentDay + ".", this);
+    }
+
+    private void EnsureCoreContactRoster(int currentDay)
+    {
+        if (currentDay < 1) return;
+        NarrativeMessageInbox inbox = NarrativeMessageInbox.Get();
+        foreach (string contact in new[] { "Ashley", "Mark", "Mom" })
+            inbox.EnsureCoreContact(contact.ToLowerInvariant(), contact,
+                                    FindPortrait(contact), currentDay);
     }
 
     private void LoadDialogueFiles()
