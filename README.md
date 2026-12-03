@@ -4,6 +4,9 @@
 
 ---
 
+## Installer Instructions:
+If you want an easier to install the game as an application on your desktop (Windows) here is the download link to the installer: https://drive.google.com/file/d/1tfJbjOAOFqrlYuIVCHMepYPlkItLWw7c/view?usp=drive_link  
+
 ## 👥 The GatorBytes Team:
 
 *   **Luis Goicoechea Requejo** – Team Lead
